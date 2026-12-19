@@ -137,8 +137,9 @@ cat > "$CONTENTS_DIR/Info.plist" <<'EOF'
 </plist>
 EOF
 
-echo "Ad-hoc signing $APP_BUNDLE..."
-codesign --force --deep --sign - "$APP_BUNDLE"
+SIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
+echo "Signing $APP_BUNDLE (identity: $SIGN_IDENTITY)..."
+codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
 
 BUNDLE_SIZE="$(du -sh "$APP_BUNDLE" | awk '{print $1}')"
 echo "Built $APP_BUNDLE ($BUNDLE_SIZE)"

@@ -380,6 +380,15 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
             permItem.target = self
             permItem.image = menuSymbol("exclamationmark.shield.fill", tint: .systemOrange)
             menu.addItem(permItem)
+
+            let relaunchItem = NSMenuItem(
+                title: "Relaunch Cropmark",
+                action: #selector(menuRelaunchApp),
+                keyEquivalent: ""
+            )
+            relaunchItem.target = self
+            relaunchItem.image = menuSymbol("arrow.clockwise")
+            menu.addItem(relaunchItem)
         }
 
         menu.addItem(.separator())
@@ -565,12 +574,15 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         ScreenCaptureService.openSystemSettingsPrivacyPane()
     }
 
+    @objc private func menuRelaunchApp() {
+        relaunchApp()
+    }
+
     @objc private func menuQuit() {
         NSApp.terminate(nil)
     }
 
     private func beginInteractiveCapture(windowMode: Bool) {
-        guard ensureScreenRecordingPermission() else { return }
         guard let screen = activeCaptureScreen() else { return }
 
         Task { @MainActor [weak self] in
@@ -591,7 +603,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
     }
 
     private func captureFullDisplay() async {
-        guard ensureScreenRecordingPermission() else { return }
         guard let screen = activeCaptureScreen() else { return }
 
         try? await Task.sleep(for: .milliseconds(120))
@@ -758,16 +769,24 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         }
     }
 
-    private func ensureScreenRecordingPermission() -> Bool {
-        if ScreenCaptureService.hasScreenRecordingPermission() {
-            return true
+    private func relaunchApp() {
+        let bundlePath = Bundle.main.bundlePath
+        if bundlePath.hasSuffix(".app") {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            process.arguments = ["-n", bundlePath]
+            try? process.run()
+            NSApp.terminate(nil)
+            return
         }
-        ScreenCaptureService.requestPermissionIfNeeded()
-        if ScreenCaptureService.hasScreenRecordingPermission() {
-            return true
+
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            Task { @MainActor in
+                NSApp.terminate(nil)
+            }
         }
-        presentPermissionAlert()
-        return false
     }
 
     private func presentPermissionAlert() {
@@ -775,7 +794,8 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = "Screen Recording Permission Required"
-        alert.informativeText = "Cropmark captures your screen locally using macOS ScreenCaptureKit. Enable Cropmark in System Settings > Privacy & Security > Screen Recording, then try again."
+        alert.informativeText = "Cropmark captures your screen locally using macOS ScreenCaptureKit. Enable Cropmark in System Settings > Privacy & Security > Screen Recording, then click Relaunch Cropmark so macOS applies the permission. If Cropmark was already enabled before a rebuild, remove it with (-) and re-add it."
+        alert.addButton(withTitle: "Relaunch Cropmark")
         alert.addButton(withTitle: "Open System Settings")
         alert.addButton(withTitle: "Open Sample Canvas")
         alert.addButton(withTitle: "Cancel")
@@ -783,8 +803,10 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         let response = alert.runModal()
         switch response {
         case .alertFirstButtonReturn:
-            ScreenCaptureService.openSystemSettingsPrivacyPane()
+            relaunchApp()
         case .alertSecondButtonReturn:
+            ScreenCaptureService.openSystemSettingsPrivacyPane()
+        case .alertThirdButtonReturn:
             openSampleCanvas()
         default:
             break
