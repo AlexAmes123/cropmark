@@ -63,7 +63,6 @@ extension NSScreen {
     }
 }
 
-@MainActor
 public enum ScreenCaptureService {
     private static let ignoredOwnerNames: Set<String> = [
         "Window Server",
@@ -84,6 +83,7 @@ public enum ScreenCaptureService {
         return CGRequestScreenCaptureAccess()
     }
 
+    @MainActor
     public static func openSystemSettingsPrivacyPane() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") else {
             return
@@ -91,6 +91,7 @@ public enum ScreenCaptureService {
         NSWorkspace.shared.open(url)
     }
 
+    @MainActor
     public static func captureDisplaySnapshot(for screen: NSScreen) async throws -> CapturedDisplaySnapshot {
         guard let displayID = screen.displayID else {
             throw ScreenCaptureError.displayNotFound
@@ -98,7 +99,18 @@ public enum ScreenCaptureService {
 
         let screenFrame = screen.frame
         let backingScale = max(1.0, screen.backingScaleFactor)
+        return try await performDisplaySnapshotCapture(
+            displayID: displayID,
+            screenFrame: screenFrame,
+            backingScale: backingScale
+        )
+    }
 
+    private static func performDisplaySnapshotCapture(
+        displayID: CGDirectDisplayID,
+        screenFrame: CGRect,
+        backingScale: CGFloat
+    ) async throws -> CapturedDisplaySnapshot {
         let shareableContent: SCShareableContent
         do {
             shareableContent = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
@@ -126,6 +138,12 @@ public enum ScreenCaptureService {
         config.captureResolution = .best
         config.colorSpaceName = CGColorSpace.sRGB
 
+        let windows = extractWindowCandidates(
+            from: shareableContent.windows,
+            display: scDisplay,
+            ownPID: ownPID
+        )
+
         let image: CGImage
         do {
             image = try await SCScreenshotManager.captureImage(
@@ -135,12 +153,6 @@ public enum ScreenCaptureService {
         } catch {
             throw mapCaptureError(error)
         }
-
-        let windows = extractWindowCandidates(
-            from: shareableContent.windows,
-            display: scDisplay,
-            ownPID: ownPID
-        )
 
         return CapturedDisplaySnapshot(
             displayID: displayID,
@@ -183,14 +195,15 @@ public enum ScreenCaptureService {
             config.ignoreShadowsSingleWindow = false
             config.colorSpaceName = CGColorSpace.sRGB
 
+            let owner = scWindow.owningApplication?.applicationName ?? "Window"
+            let title = scWindow.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let sourceName = formatWindowSourceName(owner: owner, title: title)
+
             do {
                 let image = try await SCScreenshotManager.captureImage(
                     contentFilter: filter,
                     configuration: config
                 )
-                let owner = scWindow.owningApplication?.applicationName ?? "Window"
-                let title = scWindow.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let sourceName = formatWindowSourceName(owner: owner, title: title)
                 return CapturedResult(image: image, backingScale: safeScale, sourceName: sourceName)
             } catch {
                 if let fallback = fallbackWindowCapture(windowID: windowID, snapshot: fallbackSnapshot) {
@@ -207,6 +220,7 @@ public enum ScreenCaptureService {
         throw ScreenCaptureError.captureFailed("The selected window is no longer available.")
     }
 
+    @MainActor
     public static func captureFullDisplay(for screen: NSScreen) async throws -> CapturedResult {
         let snapshot = try await captureDisplaySnapshot(for: screen)
         let name = screen.localizedName.isEmpty ? "Display" : screen.localizedName
