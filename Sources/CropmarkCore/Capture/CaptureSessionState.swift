@@ -190,15 +190,14 @@ public enum CaptureSessionReducer {
 
         case .spaceUp:
             if case let .repositioning(rect, cursorOffset) = next.phase {
-                // Anchor on the corner opposite the cursor so continuing to drag
-                // resumes smoothly from the moved box without changing its dimensions.
-                let anchorX = cursorOffset.x < rect.width * 0.5 ? rect.maxX : rect.minX
-                let anchorY = cursorOffset.y < rect.height * 0.5 ? rect.maxY : rect.minY
-                let currentX = anchorX == rect.minX ? rect.maxX : rect.minX
-                let currentY = anchorY == rect.minY ? rect.maxY : rect.minY
+                let anchor = oppositeCornerAnchor(in: rect, from: rect.origin + cursorOffset)
+                let current = ImagePoint(
+                    x: anchor.x == rect.minX ? rect.maxX : rect.minX,
+                    y: anchor.y == rect.minY ? rect.maxY : rect.minY
+                )
                 next.phase = .selecting(
-                    anchor: ImagePoint(x: anchorX, y: anchorY),
-                    current: ImagePoint(x: currentX, y: currentY),
+                    anchor: anchor,
+                    current: current,
                     squareLock: false
                 )
             }
@@ -209,6 +208,13 @@ public enum CaptureSessionReducer {
         }
 
         return next
+    }
+
+    private static func oppositeCornerAnchor(in rect: ImageRect, from cursor: ImagePoint) -> ImagePoint {
+        ImagePoint(
+            x: cursor.x < rect.midX ? rect.maxX : rect.minX,
+            y: cursor.y < rect.midY ? rect.maxY : rect.minY
+        )
     }
 }
 
@@ -249,7 +255,6 @@ public enum PixelColorSampler {
             return RGBAColor(red: 0, green: 0, blue: 0, alpha: 0)
         }
 
-        // Un-premultiply so callers receive true sRGB channel values.
         let r = min(1.0, (CGFloat(rgba[0]) / 255.0) / alpha)
         let g = min(1.0, (CGFloat(rgba[1]) / 255.0) / alpha)
         let b = min(1.0, (CGFloat(rgba[2]) / 255.0) / alpha)

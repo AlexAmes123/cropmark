@@ -47,7 +47,6 @@ public enum DocumentRenderer {
         context.setShouldAntialias(true)
         context.clear(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
 
-        // Establish top-left origin coordinate space (+y pointing downward).
         context.translateBy(x: 0, y: CGFloat(pixelHeight))
         context.scaleBy(x: safeScale, y: -safeScale)
 
@@ -182,8 +181,6 @@ public enum DocumentRenderer {
         context.restoreGState()
     }
 
-    // MARK: - Cropping & Orientation
-
     public static func cropImage(_ sourceImage: CGImage, cropRect: ImageRect) -> CGImage {
         let imgW = sourceImage.width
         let imgH = sourceImage.height
@@ -210,8 +207,6 @@ public enum DocumentRenderer {
         context.restoreGState()
     }
 
-    // MARK: - Backdrop & Card Shadow
-
     private static func drawBackdropFill(_ fill: BackdropFill, in rect: CGRect, into context: CGContext) {
         let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
 
@@ -232,7 +227,6 @@ public enum DocumentRenderer {
             let effectiveStops = stops.isEmpty ? [RGBAColor.inkBlack, RGBAColor.skyBlue] : stops
             drawLinearGradient(colors: effectiveStops, angleDegrees: angleDegrees, in: rect, colorSpace: colorSpace, into: context)
 
-            // Soft radial ambient light lobes for a layered mesh appearance.
             let lobes: [(center: CGPoint, color: RGBAColor, radiusScale: CGFloat)] = [
                 (
                     CGPoint(x: rect.minX + rect.width * 0.18, y: rect.minY + rect.height * 0.22),
@@ -326,7 +320,6 @@ public enum DocumentRenderer {
         guard shadowRadius > 0, shadowOpacity > 0 else { return }
         let path = roundedRectPath(in: frame, radius: cornerRadius)
 
-        // Broad ambient shadow + tight contact shadow for natural macOS elevation.
         let layers: [(offsetY: CGFloat, blur: CGFloat, opacityScale: CGFloat)] = [
             (shadowRadius * 0.42, shadowRadius * 1.15, 0.72),
             (shadowRadius * 0.14, shadowRadius * 0.35, 0.45)
@@ -345,8 +338,6 @@ public enum DocumentRenderer {
             context.restoreGState()
         }
     }
-
-    // MARK: - Annotation Drawing
 
     private static func drawRedact(
         rect: ImageRect,
@@ -523,8 +514,8 @@ public enum DocumentRenderer {
         case let .blur(radius):
             let boxRadius = max(1, Int(radius.rounded()))
             var temp = [UInt8](repeating: 0, count: pixels.count)
-            // Three separable box-blur passes closely approximate a Gaussian blur.
-            for _ in 0..<3 {
+            let gaussianApproximationPasses = 3
+            for _ in 0..<gaussianApproximationPasses {
                 separableBoxBlurHorizontal(src: pixels, dst: &temp, width: width, height: height, radius: boxRadius)
                 separableBoxBlurVertical(src: temp, dst: &pixels, width: width, height: height, radius: boxRadius)
             }
@@ -711,7 +702,6 @@ public enum DocumentRenderer {
         let tailHalfWidth = max(1.2, style.strokeWidth * 0.28)
         let neckHalfWidth = max(2.8, style.strokeWidth * 0.65)
 
-        // Tangent at tip t = 1 is proportional to (end - control).
         var tx = end.x - control.x
         var ty = end.y - control.y
         let tLen = hypot(tx, ty)
@@ -725,7 +715,6 @@ public enum DocumentRenderer {
         let tipNormalX = -ty
         let tipNormalY = tx
 
-        // Stop shaft slightly inside the arrowhead notch for a clean seamless join.
         let approxCurveLength = chordLength + abs(curvature) * 0.6
         let neckT = max(0.05, min(0.92, 1.0 - (headLength * 0.72) / max(1, approxCurveLength)))
 
@@ -740,7 +729,6 @@ public enum DocumentRenderer {
             let t = frac * neckT
             let pt = Annotation.arrowQuadraticPoint(start: start, control: control, end: end, t: t)
 
-            // Derivative B'(t) = 2(1-t)(C-S) + 2t(E-C)
             let ddx = 2 * (1 - t) * (control.x - start.x) + 2 * t * (end.x - control.x)
             let ddy = 2 * (1 - t) * (control.y - start.y) + 2 * t * (end.y - control.y)
             let dLen = hypot(ddx, ddy)
@@ -799,18 +787,15 @@ public enum DocumentRenderer {
         context.saveGState()
         applyAnnotationShadowIfNeeded(style: style, into: context)
 
-        // Outer crisp white ring
         context.setFillColor(RGBAColor.pureWhite.withAlpha(style.opacity).cgColor)
         context.fillEllipse(in: circleRect)
 
-        // Inner colored badge disc
         let ringWidth = max(2.5, radius * 0.14)
         let innerRect = circleRect.insetBy(dx: ringWidth, dy: ringWidth)
         context.setShadow(offset: .zero, blur: 0, color: nil)
         context.setFillColor(style.strokeColor.withAlpha(style.opacity).cgColor)
         context.fillEllipse(in: innerRect)
 
-        // Centered bold numeral drawn upright via CoreText
         let label = "\(number)"
         let fontSize = radius * 1.08
         let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, fontSize, nil)
@@ -896,8 +881,6 @@ public enum DocumentRenderer {
         context.restoreGState()
     }
 
-    // MARK: - Path & Color Helpers
-
     private static func addSmoothPath(points: [ImagePoint], to context: CGContext) {
         guard let first = points.first else { return }
         if points.count == 1 {
@@ -944,7 +927,6 @@ public enum DocumentRenderer {
     }
 
     private static func contrastingTextColor(for background: RGBAColor) -> RGBAColor {
-        // Perceived luminance (Rec. 709)
         let luminance = 0.2126 * background.red + 0.7152 * background.green + 0.0722 * background.blue
         return luminance > 0.68 ? .inkBlack : .pureWhite
     }

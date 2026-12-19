@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Combine
 import CoreGraphics
 import CropmarkCore
@@ -21,7 +22,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
     private var panDragStart: CGPoint = .zero
     private var lastMouseViewPoint: CGPoint = .zero
 
-    // Inline text editing overlay
     private var inlineTextField: NSTextField?
     private var editingTextAnnotationID: UUID?
     private var isCommittingInlineText = false
@@ -113,8 +113,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         true
     }
 
-    // MARK: - Coordinate Conversion
-
     private func viewPoint(from event: NSEvent) -> CGPoint {
         convert(event.locationInWindow, from: nil)
     }
@@ -149,8 +147,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         max(6.0, 11.0 / max(0.1, store.viewport.zoom))
     }
 
-    // MARK: - Pointer & Gesture Events
-
     public override func mouseMoved(with event: NSEvent) {
         lastMouseViewPoint = viewPoint(from: event)
         updateCursorForCurrentPosition()
@@ -173,7 +169,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         let imgPt = imagePoint(from: local)
         let shift = event.modifierFlags.contains(.shift)
 
-        // Double-click on an existing text annotation opens inline editing immediately.
         if event.clickCount == 2, store.state.activeTool != .crop {
             let hit = HitTester.hitTest(
                 document: store.document,
@@ -289,8 +284,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         NSCursor.closedHand.set()
     }
 
-    // MARK: - Keyboard Handling
-
     public override func keyDown(with event: NSEvent) {
         guard editingTextAnnotationID == nil else {
             super.keyDown(with: event)
@@ -299,50 +292,50 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
 
         let modifiers = event.modifierFlags.intersection([.command, .control, .option])
 
-        switch event.keyCode {
-        case 49: // Space
+        switch Int(event.keyCode) {
+        case Int(kVK_Space):
             if !event.isARepeat, modifiers.isEmpty {
                 isSpacePressed = true
                 updateCursorForCurrentPosition()
             }
             return
 
-        case 51, 117: // Delete / Forward Delete
+        case Int(kVK_Delete), Int(kVK_ForwardDelete):
             if modifiers.isEmpty, store.state.selectedAnnotationID != nil {
                 store.send(.deleteSelected)
                 return
             }
 
-        case 36, 76: // Return / Enter
+        case Int(kVK_Return), Int(kVK_ANSI_KeypadEnter):
             if modifiers.isEmpty, store.state.activeTool == .crop {
                 store.send(.applyCrop)
                 store.zoomToFit(viewportSize: bounds.size)
                 return
             }
 
-        case 53: // Escape
+        case Int(kVK_Escape):
             handleEscape()
             return
 
-        case 123: // Left Arrow
+        case Int(kVK_LeftArrow):
             if modifiers.isEmpty, store.state.selectedAnnotationID != nil {
                 let step: CGFloat = event.modifierFlags.contains(.shift) ? 10 : 1
                 store.send(.nudgeSelected(dx: -step, dy: 0))
                 return
             }
-        case 124: // Right Arrow
+        case Int(kVK_RightArrow):
             if modifiers.isEmpty, store.state.selectedAnnotationID != nil {
                 let step: CGFloat = event.modifierFlags.contains(.shift) ? 10 : 1
                 store.send(.nudgeSelected(dx: step, dy: 0))
                 return
             }
-        case 125: // Down Arrow
+        case Int(kVK_DownArrow):
             if modifiers.isEmpty, store.state.selectedAnnotationID != nil {
                 let step: CGFloat = event.modifierFlags.contains(.shift) ? 10 : 1
                 store.send(.nudgeSelected(dx: 0, dy: step))
                 return
             }
-        case 126: // Up Arrow
+        case Int(kVK_UpArrow):
             if modifiers.isEmpty, store.state.selectedAnnotationID != nil {
                 let step: CGFloat = event.modifierFlags.contains(.shift) ? 10 : 1
                 store.send(.nudgeSelected(dx: 0, dy: -step))
@@ -369,7 +362,7 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
     }
 
     public override func keyUp(with event: NSEvent) {
-        if event.keyCode == 49 {
+        if Int(event.keyCode) == Int(kVK_Space) {
             isSpacePressed = false
             isPanning = false
             updateCursorForCurrentPosition()
@@ -400,8 +393,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             store.send(.selectAnnotation(nil))
         }
     }
-
-    // MARK: - Cursor Updates
 
     private func updateCursorForCurrentPosition() {
         guard window?.isKeyWindow == true else { return }
@@ -469,8 +460,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             return .crosshair
         }
     }
-
-    // MARK: - Inline Text Editing
 
     private func syncInlineTextEditor(for state: EditorState) {
         if case let .editingText(id) = state.interaction {
@@ -610,8 +599,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         return false
     }
 
-    // MARK: - CoreGraphics Drawing
-
     public override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else {
             return
@@ -619,7 +606,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
 
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
 
-        // 1. Refined neutral studio workspace backdrop
         let workspaceColor = isDark
             ? CGColor(red: 0.106, green: 0.110, blue: 0.133, alpha: 1.0)
             : CGColor(red: 0.902, green: 0.910, blue: 0.933, alpha: 1.0)
@@ -629,10 +615,8 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         let canvasSize = store.activeCanvasSize
         let canvasViewRect = store.viewport.canvasRectToView(ImageRect(origin: .zero, size: canvasSize))
 
-        // 2. Subtle artboard elevation shadow + transparent checkerboard inside canvas bounds
         drawArtboardBackdrop(in: canvasViewRect, isDark: isDark, into: context)
 
-        // 3. Rendered document (100% pixel-identical to export via DocumentRenderer)
         context.saveGState()
         context.translateBy(x: store.viewport.panOffset.x, y: store.viewport.panOffset.y)
         context.scaleBy(x: store.viewport.zoom, y: store.viewport.zoom)
@@ -659,7 +643,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
 
         context.restoreGState()
 
-        // 4. Crisp screen-space editor chrome (constant screen size regardless of zoom)
         if store.state.activeTool == .crop {
             drawCropOverlay(inSourceViewRect: canvasViewRect, into: context)
         } else if let selected = store.state.selectedAnnotation, selected.id != editingTextAnnotationID {
@@ -668,7 +651,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
     }
 
     private func drawArtboardBackdrop(in rect: CGRect, isDark: Bool, into context: CGContext) {
-        // Elevation shadow under artboard
         context.saveGState()
         context.setShadow(
             offset: CGSize(width: 0, height: -6),
@@ -681,7 +663,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.fill(rect)
         context.restoreGState()
 
-        // Adaptive checkerboard clipped inside canvas rect
         context.saveGState()
         context.clip(to: rect)
         let tile: CGFloat = 10
@@ -717,7 +698,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         }
         context.restoreGState()
 
-        // Crisp 1px artboard perimeter hairline
         context.saveGState()
         context.setStrokeColor(isDark
             ? CGColor(red: 1, green: 1, blue: 1, alpha: 0.08)
@@ -726,8 +706,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.stroke(rect.insetBy(dx: -0.5, dy: -0.5))
         context.restoreGState()
     }
-
-    // MARK: - Selection Chrome
 
     private func drawSelectionChrome(for annotation: Annotation, into context: CGContext) {
         let accentCG = NSColor.controlAccentColor.cgColor
@@ -743,7 +721,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             let endPt = viewPoint(fromImagePoint: endImg)
             let midPt = viewPoint(fromImagePoint: controlImg)
 
-            // Subtle dashed chord guide showing curvature manipulation
             context.saveGState()
             context.setStrokeColor(RGBAColor.pureWhite.withAlpha(0.55).cgColor)
             context.setLineWidth(1.0)
@@ -817,15 +794,12 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.restoreGState()
     }
 
-    // MARK: - Crop Chrome
-
     private func drawCropOverlay(inSourceViewRect sourceViewRect: CGRect, into context: CGContext) {
         let draftCrop = (store.state.draftCropRect ?? store.document.effectiveCropRect)
             .normalized
             .clamped(to: store.document.sourceBounds)
         let cropViewRect = viewRect(fromImageRect: draftCrop)
 
-        // 1. Even-odd dimming outside draftCropRect
         let scrimPath = CGMutablePath()
         scrimPath.addRect(sourceViewRect)
         scrimPath.addRect(cropViewRect)
@@ -836,7 +810,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.fillPath(using: .evenOdd)
         context.restoreGState()
 
-        // 2. Rule-of-thirds gridlines
         if cropViewRect.width >= 36, cropViewRect.height >= 36 {
             context.saveGState()
             context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.28))
@@ -854,7 +827,6 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             context.restoreGState()
         }
 
-        // 3. Crisp white border + dark outer hairline
         context.saveGState()
         context.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.5))
         context.setLineWidth(1.0)
@@ -864,16 +836,13 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.stroke(cropViewRect)
         context.restoreGState()
 
-        // 4. L-shaped signature corner crop marks
         drawCropCornerMarks(around: cropViewRect, into: context)
 
-        // 5. 8 resize handles
         for handle in ResizeHandle.allCases {
             let pt = viewPoint(fromImagePoint: draftCrop.handlePoint(for: handle))
             drawHandleCircle(at: pt, fill: .white, stroke: CGColor(red: 0, green: 0, blue: 0, alpha: 0.55), radius: 5.0, into: context)
         }
 
-        // 6. Live crop dimension pill (W × H px)
         drawCropDimensionPill(for: draftCrop, cropViewRect: cropViewRect, into: context)
     }
 
@@ -882,19 +851,15 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         guard arm >= 4 else { return }
 
         let path = CGMutablePath()
-        // Top-left
         path.move(to: CGPoint(x: rect.minX, y: rect.minY + arm))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.minX + arm, y: rect.minY))
-        // Top-right
         path.move(to: CGPoint(x: rect.maxX - arm, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + arm))
-        // Bottom-right
         path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - arm))
         path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.maxX - arm, y: rect.maxY))
-        // Bottom-left
         path.move(to: CGPoint(x: rect.minX + arm, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - arm))

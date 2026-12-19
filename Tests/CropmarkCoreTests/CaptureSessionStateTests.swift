@@ -20,23 +20,18 @@ struct CaptureSessionStateTests {
                 bitmapInfo: bitmapInfo
             )
         )
-        // Flip to top-left origin so drawing matches top-left pixel coordinates
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
 
         let halfW = CGFloat(width) * 0.5
         let halfH = CGFloat(height) * 0.5
 
-        // Top-left: Red (#FF0000)
         context.setFillColor(RGBAColor(red: 1, green: 0, blue: 0).cgColor)
         context.fill(CGRect(x: 0, y: 0, width: halfW, height: halfH))
-        // Top-right: Green (#00FF00)
         context.setFillColor(RGBAColor(red: 0, green: 1, blue: 0).cgColor)
         context.fill(CGRect(x: halfW, y: 0, width: halfW, height: halfH))
-        // Bottom-left: Blue (#0000FF)
         context.setFillColor(RGBAColor(red: 0, green: 0, blue: 1).cgColor)
         context.fill(CGRect(x: 0, y: halfH, width: halfW, height: halfH))
-        // Bottom-right: Yellow (#FFFF00)
         context.setFillColor(RGBAColor(red: 1, green: 1, blue: 0).cgColor)
         context.fill(CGRect(x: halfW, y: halfH, width: halfW, height: halfH))
 
@@ -61,7 +56,6 @@ struct CaptureSessionStateTests {
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDragged(to: ImagePoint(x: 340, y: 260)))
         #expect(state.activeSelectionRect == ImageRect(x: 100, y: 100, width: 240, height: 160))
 
-        // Press Space -> enter repositioning mode
         state = CaptureSessionReducer.reduce(state: state, action: .spaceDown)
         if case let .repositioning(rect, _) = state.phase {
             #expect(rect == ImageRect(x: 100, y: 100, width: 240, height: 160))
@@ -69,15 +63,12 @@ struct CaptureSessionStateTests {
             Issue.record("Expected repositioning phase after spaceDown")
         }
 
-        // Drag cursor by (+150, +90) -> rect slides without changing size
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDragged(to: ImagePoint(x: 490, y: 350)))
         #expect(state.activeSelectionRect == ImageRect(x: 250, y: 190, width: 240, height: 160))
 
-        // Release Space -> seamlessly returns to selecting with same rect
         state = CaptureSessionReducer.reduce(state: state, action: .spaceUp)
         #expect(state.activeSelectionRect == ImageRect(x: 250, y: 190, width: 240, height: 160))
 
-        // Continue resizing slightly by dragging bottom-right corner (+10, +20)
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDragged(to: ImagePoint(x: 500, y: 370)))
         state = CaptureSessionReducer.reduce(state: state, action: .mouseUp(at: ImagePoint(x: 500, y: 370)))
         #expect(state.result == .region(ImageRect(x: 250, y: 190, width: 250, height: 180)))
@@ -117,11 +108,9 @@ struct CaptureSessionStateTests {
         state = CaptureSessionReducer.reduce(state: state, action: .spaceDown)
         #expect(state.phase == .windowHover(frontWindow))
 
-        // Move to area covered only by backWindow
         state = CaptureSessionReducer.reduce(state: state, action: .mouseMoved(to: ImagePoint(x: 800, y: 500)))
         #expect(state.phase == .windowHover(backWindow))
 
-        // Click selects backWindow
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDown(at: ImagePoint(x: 800, y: 500)))
         state = CaptureSessionReducer.reduce(state: state, action: .mouseUp(at: ImagePoint(x: 800, y: 500)))
         #expect(state.result == .window(backWindow))
@@ -161,7 +150,6 @@ struct CaptureSessionStateTests {
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDown(at: ImagePoint(x: 100, y: 100)))
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDragged(to: ImagePoint(x: 300, y: 250)))
         state = CaptureSessionReducer.reduce(state: state, action: .spaceDown)
-        // Drag far past bottom-right corner of display
         state = CaptureSessionReducer.reduce(state: state, action: .mouseDragged(to: ImagePoint(x: 2000, y: 1500)))
         let rect = state.activeSelectionRect
         #expect(rect?.width == 200)

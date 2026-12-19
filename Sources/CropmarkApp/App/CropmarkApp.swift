@@ -90,7 +90,6 @@ public enum CropmarkApplication {
             initialDocument: bundle.document
         )
 
-        // Exercise interactive reducer path: add curved arrow, adjust backdrop, undo/redo.
         let beforeCount = store.document.annotations.count
         store.send(.selectTool(.arrow))
         store.send(.pointerDown(point: ImagePoint(x: 240, y: 240)))
@@ -234,8 +233,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         false
     }
 
-    // MARK: - Status Bar & Menus
-
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         updateStatusButtonDefaultIcon(on: item)
@@ -326,7 +323,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
             action: #selector(menuOpenSampleCanvas)
         ))
 
-        // Recent Captures submenu
         let recentsItem = NSMenuItem(title: "Recent Captures", action: nil, keyEquivalent: "")
         recentsItem.image = menuSymbol("clock.arrow.circlepath")
         let recentsMenu = NSMenu()
@@ -421,7 +417,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
     private func setupMainMenu() {
         let mainMenu = NSMenu()
 
-        // Application menu
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About Cropmark", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
@@ -435,7 +430,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         appMenuItem.submenu = appMenu
         mainMenu.addItem(appMenuItem)
 
-        // File menu
         let fileMenuItem = NSMenuItem()
         let fileMenu = NSMenu(title: "File")
         let captureItem = fileMenu.addItem(withTitle: "Capture Area", action: #selector(menuCaptureArea), keyEquivalent: "")
@@ -453,7 +447,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         fileMenuItem.submenu = fileMenu
         mainMenu.addItem(fileMenuItem)
 
-        // Edit menu
         let editMenuItem = NSMenuItem()
         let editMenu = NSMenu(title: "Edit")
         editMenu.addItem(withTitle: "Undo", action: #selector(EditorWindowController.undo(_:)), keyEquivalent: "z")
@@ -468,7 +461,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         editMenuItem.submenu = editMenu
         mainMenu.addItem(editMenuItem)
 
-        // View menu
         let viewMenuItem = NSMenuItem()
         let viewMenu = NSMenu(title: "View")
         viewMenu.addItem(withTitle: "Zoom In", action: #selector(EditorWindowController.zoomIn(_:)), keyEquivalent: "+")
@@ -480,7 +472,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         viewMenuItem.submenu = viewMenu
         mainMenu.addItem(viewMenuItem)
 
-        // Window menu
         let windowMenuItem = NSMenuItem()
         let windowMenu = NSMenu(title: "Window")
         windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
@@ -491,8 +482,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         NSApp.mainMenu = mainMenu
         NSApp.windowsMenu = windowMenu
     }
-
-    // MARK: - Capture & HotKey Flows
 
     private func handleHotKey(_ action: HotKeyAction) {
         switch action {
@@ -666,8 +655,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         }
     }
 
-    // MARK: - Opening Images & Windows
-
     private func openClipboardImage() {
         guard let loaded = ClipboardService.readImage() else {
             presentErrorAlert(
@@ -770,8 +757,6 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
             recentCaptures.removeLast(recentCaptures.count - Self.maxRecentCaptures)
         }
     }
-
-    // MARK: - Permissions & Alerts
 
     private func ensureScreenRecordingPermission() -> Bool {
         if ScreenCaptureService.hasScreenRecordingPermission() {

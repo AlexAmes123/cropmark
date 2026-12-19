@@ -65,7 +65,6 @@ public struct RGBAColor: Sendable, Equatable, Hashable, Codable {
         RGBAColor(red: red, green: green, blue: blue, alpha: newAlpha)
     }
 
-    // Curated macOS palette presets
     public static let coralRed = RGBAColor(red: 1.0, green: 0.271, blue: 0.227)
     public static let amberOrange = RGBAColor(red: 1.0, green: 0.624, blue: 0.039)
     public static let sunnyYellow = RGBAColor(red: 1.0, green: 0.839, blue: 0.039)
@@ -187,7 +186,6 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
         guard length > 0.001 else {
             return mid
         }
-        // Unit perpendicular vector rotated -90 degrees
         let nx = -dy / length
         let ny = dx / length
         return ImagePoint(x: mid.x + nx * curvature, y: mid.y + ny * curvature)
@@ -269,7 +267,6 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
             return end
         case .control:
             let ctrl = Self.arrowControlPoint(start: start, end: end, curvature: curvature)
-            // Visual midpoint on the curve when t = 0.5
             return Self.arrowQuadraticPoint(start: start, control: ctrl, end: end, t: 0.5)
         }
     }
@@ -386,13 +383,19 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
             let target = snapAngle ? Self.snappedPoint(from: start, to: point) : point
             copy.kind = .arrow(start: start, end: target, curvature: curvature)
         case .control:
-            // Since the handle sits at t=0.5 (half the control offset from chord midpoint),
-            // double the perpendicular offset so the curve apex passes directly under the cursor.
-            let rawCurvature = Self.arrowCurvature(start: start, end: end, controlPoint: point) * 2.0
+            let rawCurvature = Self.arrowCurvature(forApex: point, start: start, end: end)
             let snapped = abs(rawCurvature) < 4 ? 0 : rawCurvature
             copy.kind = .arrow(start: start, end: end, curvature: snapped)
         }
         return copy
+    }
+
+    private static func arrowCurvature(
+        forApex point: ImagePoint,
+        start: ImagePoint,
+        end: ImagePoint
+    ) -> CGFloat {
+        arrowCurvature(start: start, end: end, controlPoint: point) * 2.0
     }
 
     public static func snappedPoint(from anchor: ImagePoint, to target: ImagePoint) -> ImagePoint {
@@ -401,7 +404,7 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
         let distance = hypot(dx, dy)
         guard distance > 0.001 else { return target }
         let angle = atan2(dy, dx)
-        let step = CGFloat.pi / 4.0 // 45-degree increments
+        let step = CGFloat.pi / 4.0
         let snapped = (angle / step).rounded() * step
         return ImagePoint(
             x: anchor.x + cos(snapped) * distance,

@@ -20,8 +20,6 @@ struct DocumentRendererTests {
                 bitmapInfo: bitmapInfo
             )
         )
-        // Draw in top-left origin so quadrants are guaranteed:
-        // Top-left = Red, Top-right = Green, Bottom-left = Blue, Bottom-right = Yellow
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
 
@@ -60,7 +58,6 @@ struct DocumentRendererTests {
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: 1, y: -1)
 
-        // Alternating crisp 2px vertical red/blue stripes so pixelate/blur measurably alters pixels
         for x in stride(from: 0, to: width, by: 2) {
             let isEven = (x / 2) % 2 == 0
             context.setFillColor((isEven ? RGBAColor(red: 1, green: 0, blue: 0) : RGBAColor(red: 0, green: 0, blue: 1)).cgColor)
@@ -139,13 +136,11 @@ struct DocumentRendererTests {
             )
             let rendered = try #require(DocumentRenderer.render(document: doc, sourceImage: source))
 
-            // Outside the redact rect, stripes remain untouched
             let outsideEven = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 4, y: 10)))
             let outsideOdd = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 6, y: 10)))
             #expect(outsideEven.hexString == "#FF0000")
             #expect(outsideOdd.hexString == "#0000FF")
 
-            // Inside the redact rect, pixel data genuinely differs from the raw alternating stripes
             var changedCount = 0
             for x in stride(from: 36, to: 84, by: 2) {
                 let srcColor = try #require(PixelColorSampler.sample(image: source, at: ImagePoint(x: CGFloat(x), y: 60)))
@@ -178,18 +173,15 @@ struct DocumentRendererTests {
         )
 
         let layout = doc.outputLayout
-        // Base is 160x160; 16:9 expands width to ceil(160 * 16/9) = 285
         #expect(layout.outputSize == ImageSize(width: 285, height: 160))
 
         let rendered = try #require(DocumentRenderer.render(document: doc, sourceImage: source))
         #expect(rendered.width == 285)
         #expect(rendered.height == 160)
 
-        // Outer canvas corner shows backdrop fill color
         let outerCorner = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 5, y: 5)))
         #expect(outerCorner.hexString == backdropColor.hexString)
 
-        // Screenshot rounded corner pixel at exact screenshotFrame.origin is clipped to backdrop
         let clippedCorner = try #require(
             PixelColorSampler.sample(
                 image: rendered,
@@ -198,7 +190,6 @@ struct DocumentRendererTests {
         )
         #expect(clippedCorner.hexString == backdropColor.hexString)
 
-        // Inside screenshot top-left quadrant is still pure red
         let insideRed = try #require(
             PixelColorSampler.sample(
                 image: rendered,
@@ -212,32 +203,26 @@ struct DocumentRendererTests {
     func annotationsPaintExpectedPixels() throws {
         let source = try makeWhiteCanvas(width: 300, height: 220)
         let annotations: [Annotation] = [
-            // Horizontal red arrow across y = 30
             Annotation(
                 kind: .arrow(start: ImagePoint(x: 20, y: 30), end: ImagePoint(x: 140, y: 30), curvature: 0),
                 style: AnnotationStyle(strokeColor: .coralRed, strokeWidth: 6, hasShadow: false)
             ),
-            // Blue rectangle top edge at y = 60, x = 20...120
             Annotation(
                 kind: .rectangle(rect: ImageRect(x: 20, y: 60, width: 100, height: 50)),
                 style: AnnotationStyle(strokeColor: .skyBlue, strokeWidth: 6, cornerRadius: 0, hasShadow: false)
             ),
-            // Green step badge centered at (220, 45)
             Annotation(
                 kind: .stepBadge(center: ImagePoint(x: 220, y: 45), number: 1),
                 style: AnnotationStyle(strokeColor: .emeraldGreen, fontSize: 24, hasShadow: false)
             ),
-            // Yellow highlight across y = 140
             Annotation(
                 kind: .highlight(points: [ImagePoint(x: 20, y: 140), ImagePoint(x: 120, y: 140)]),
                 style: EditorTool.highlight.defaultStyle
             ),
-            // Violet pen line across y = 175
             Annotation(
                 kind: .pen(points: [ImagePoint(x: 20, y: 175), ImagePoint(x: 120, y: 175)]),
                 style: AnnotationStyle(strokeColor: .royalViolet, strokeWidth: 6, hasShadow: false)
             ),
-            // Text pill at (160, 120)
             Annotation(
                 kind: .text(origin: ImagePoint(x: 160, y: 120), text: "Hello", maxWidth: 120, backgroundPill: true),
                 style: AnnotationStyle(strokeColor: .inkBlack, fontSize: 20, hasShadow: false)
@@ -250,27 +235,21 @@ struct DocumentRendererTests {
         )
         let rendered = try #require(DocumentRenderer.render(document: doc, sourceImage: source))
 
-        // Arrow shaft midpoint
         let arrowPixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 80, y: 30)))
         #expect(arrowPixel.hexString != "#FFFFFF")
 
-        // Rectangle top edge
         let rectEdgePixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 70, y: 60)))
         #expect(rectEdgePixel.hexString != "#FFFFFF")
 
-        // Step badge inner disc (slightly off-center to avoid white numeral stroke)
         let badgePixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 230, y: 45)))
         #expect(badgePixel.green > 0.6 && badgePixel.red < 0.4)
 
-        // Highlight stroke
         let highlightPixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 70, y: 140)))
         #expect(highlightPixel.hexString != "#FFFFFF")
 
-        // Pen stroke
         let penPixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 70, y: 175)))
         #expect(penPixel.hexString != "#FFFFFF")
 
-        // Text pill background
         let textPixel = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 168, y: 128)))
         #expect(textPixel.hexString != "#FFFFFF")
     }
@@ -297,7 +276,6 @@ struct DocumentRendererTests {
             #expect(abs(dpiH - 144.0) < 0.5)
         }
 
-        // Verify default filename formatting deterministically
         var comps = DateComponents()
         comps.year = 2026
         comps.month = 12
@@ -332,19 +310,16 @@ struct DocumentRendererTests {
         )
 
         let layout = doc.outputLayout
-        // 160 + 2*8 + 2*40 = 256, 120 + 2*8 + 2*40 = 216
         #expect(layout.outputSize == ImageSize(width: 256, height: 216))
 
         let rendered = try #require(DocumentRenderer.render(document: doc, sourceImage: source))
         #expect(rendered.width == 256)
         #expect(rendered.height == 216)
 
-        // Backdrop outer corner is colored (non-white, non-transparent)
         let corner = try #require(PixelColorSampler.sample(image: rendered, at: ImagePoint(x: 6, y: 6)))
         #expect(corner.alpha > 0.99)
         #expect(corner.hexString != "#FFFFFF")
 
-        // Apex of curved arrow at (80, 35) in screenshot coordinates is painted dark
         let apexCanvas = ImagePoint(x: layout.screenshotFrame.x + 80, y: layout.screenshotFrame.y + 35)
         let apexPixel = try #require(PixelColorSampler.sample(image: rendered, at: apexCanvas))
         #expect(apexPixel.red < 0.3 && apexPixel.green < 0.3 && apexPixel.blue < 0.3)

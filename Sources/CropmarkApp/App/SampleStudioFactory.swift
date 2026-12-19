@@ -36,7 +36,6 @@ public enum SampleStudioFactory {
         var written: [URL] = []
         let mockup = makeDeveloperAppMockupImage(width: 1440, height: 900)
 
-        // 1. Hero output: Midnight Mesh studio backdrop + annotations + real pixelate redaction
         let heroDoc = makeCuratedDocument(
             width: CGFloat(mockup.width),
             height: CGFloat(mockup.height),
@@ -49,7 +48,6 @@ public enum SampleStudioFactory {
             written.append(url)
         }
 
-        // 2. Annotations showcase: Sonoma Sunset preset highlighting every major annotation tool
         let annotationsDoc = makeAnnotationsShowcaseDocument(
             width: CGFloat(mockup.width),
             height: CGFloat(mockup.height)
@@ -61,7 +59,6 @@ public enum SampleStudioFactory {
             written.append(url)
         }
 
-        // 3. App icon preview (512x512 crisp preview)
         if let iconImage = AppIconGenerator.renderIcon(size: 512),
            let png = ImageExporter.encode(image: iconImage, format: .png, dpi: 144.0) {
             let url = outputDir.appendingPathComponent("app-icon-preview.png")
@@ -71,8 +68,6 @@ public enum SampleStudioFactory {
 
         return written
     }
-
-    // MARK: - Curated Annotated Documents
 
     private static func makeCuratedDocument(
         width: CGFloat,
@@ -88,7 +83,6 @@ public enum SampleStudioFactory {
         backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.14)
 
         let annotations: [Annotation] = [
-            // Real pixelate redaction cleanly covering the entire secret token value after '='
             Annotation(
                 kind: .redact(
                     rect: ImageRect(x: 634, y: 698, width: 462, height: 48),
@@ -96,7 +90,6 @@ public enum SampleStudioFactory {
                 ),
                 style: AnnotationStyle(strokeColor: .inkBlack, cornerRadius: 8, hasShadow: false)
             ),
-            // Translucent yellow highlight over the latency metric
             Annotation(
                 kind: .highlight(points: [
                     ImagePoint(x: 414, y: 266),
@@ -109,7 +102,6 @@ public enum SampleStudioFactory {
                     opacity: 0.42
                 )
             ),
-            // Focus rectangle around the primary deploy latency KPI card
             Annotation(
                 kind: .rectangle(rect: ImageRect(x: 382, y: 170, width: 316, height: 186)),
                 style: AnnotationStyle(
@@ -120,7 +112,6 @@ public enum SampleStudioFactory {
                     hasShadow: true
                 )
             ),
-            // Curved tapered arrow pointing cleanly to the redacted secret token
             Annotation(
                 kind: .arrow(
                     start: ImagePoint(x: 1188, y: 774),
@@ -133,7 +124,6 @@ public enum SampleStudioFactory {
                     hasShadow: true
                 )
             ),
-            // Numbered step badges
             Annotation(
                 kind: .stepBadge(center: ImagePoint(x: 382, y: 170), number: 1),
                 style: AnnotationStyle(strokeColor: .coralRed, fontSize: 28, hasShadow: true)
@@ -142,7 +132,6 @@ public enum SampleStudioFactory {
                 kind: .stepBadge(center: ImagePoint(x: 1204, y: 782), number: 2),
                 style: AnnotationStyle(strokeColor: .skyBlue, fontSize: 26, hasShadow: true)
             ),
-            // Crisp text pill callout positioned in the clean open space on the right
             Annotation(
                 kind: .text(
                     origin: ImagePoint(x: 1034, y: 644),
@@ -182,7 +171,6 @@ public enum SampleStudioFactory {
         backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.22)
 
         let annotations: [Annotation] = [
-            // Blur redaction cleanly covering the entire secret token value after '='
             Annotation(
                 kind: .redact(
                     rect: ImageRect(x: 634, y: 698, width: 462, height: 48),
@@ -190,7 +178,6 @@ public enum SampleStudioFactory {
                 ),
                 style: AnnotationStyle(strokeColor: .inkBlack, cornerRadius: 8, hasShadow: false)
             ),
-            // Ellipse around Deploy button
             Annotation(
                 kind: .ellipse(rect: ImageRect(x: 1168, y: 84, width: 222, height: 74)),
                 style: AnnotationStyle(
@@ -199,7 +186,6 @@ public enum SampleStudioFactory {
                     hasShadow: true
                 )
             ),
-            // Curved arrow pointing from status badge to Deploy button
             Annotation(
                 kind: .arrow(
                     start: ImagePoint(x: 1030, y: 230),
@@ -212,7 +198,6 @@ public enum SampleStudioFactory {
                     hasShadow: true
                 )
             ),
-            // Highlight across the main code command
             Annotation(
                 kind: .highlight(points: [
                     ImagePoint(x: 416, y: 500),
@@ -225,7 +210,6 @@ public enum SampleStudioFactory {
                     opacity: 0.45
                 )
             ),
-            // Freehand pen underline beneath chart title
             Annotation(
                 kind: .pen(points: [
                     ImagePoint(x: 746, y: 222),
@@ -269,8 +253,6 @@ public enum SampleStudioFactory {
         )
     }
 
-    // MARK: - Synthetic macOS Developer App Screenshot (Pure CoreGraphics)
-
     public static func makeDeveloperAppMockupImage(width: Int = 1440, height: Int = 900) -> CGImage {
         let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
@@ -292,31 +274,25 @@ public enum SampleStudioFactory {
         ctx.setAllowsAntialiasing(true)
         ctx.setShouldAntialias(true)
 
-        // Top-left origin coordinate space (+y downward)
         ctx.translateBy(x: 0, y: h)
         ctx.scaleBy(x: 1, y: -1)
 
-        // Window background (sleek dark macOS developer console)
         ctx.setFillColor(CGColor(red: 0.086, green: 0.094, blue: 0.118, alpha: 1.0))
         ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
-        // Sidebar panel
         let sidebarW: CGFloat = 330
         ctx.setFillColor(CGColor(red: 0.067, green: 0.075, blue: 0.098, alpha: 1.0))
         ctx.fill(CGRect(x: 0, y: 0, width: sidebarW, height: h))
 
-        // Sidebar divider
         ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.07))
         ctx.fill(CGRect(x: sidebarW, y: 0, width: 1.5, height: h))
 
-        // Top title bar
         let titleBarH: CGFloat = 76
         ctx.setFillColor(CGColor(red: 0.106, green: 0.114, blue: 0.145, alpha: 1.0))
         ctx.fill(CGRect(x: sidebarW + 1.5, y: 0, width: w - sidebarW - 1.5, height: titleBarH))
         ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.07))
         ctx.fill(CGRect(x: 0, y: titleBarH, width: w, height: 1.5))
 
-        // macOS traffic lights
         let trafficColors: [CGColor] = [
             CGColor(red: 1.0, green: 0.373, blue: 0.337, alpha: 1.0),
             CGColor(red: 1.0, green: 0.741, blue: 0.180, alpha: 1.0),
@@ -329,7 +305,6 @@ public enum SampleStudioFactory {
 
         drawText("Deploy Studio", at: CGPoint(x: 138, y: 26), fontSize: 22, weight: .bold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
 
-        // Sidebar navigation items
         let navItems: [(String, Bool)] = [
             ("Overview", true),
             ("Deployments", false),
@@ -370,7 +345,6 @@ public enum SampleStudioFactory {
             )
         }
 
-        // Sidebar bottom status pill
         fillRoundedRect(
             CGRect(x: 22, y: h - 104, width: sidebarW - 44, height: 74),
             radius: 14,
@@ -382,10 +356,8 @@ public enum SampleStudioFactory {
         drawText("us-west-2 · Healthy", at: CGPoint(x: 66, y: h - 81), fontSize: 18, weight: .semibold, color: .pureWhite, into: ctx)
         drawText("v2.14.0 · arm64", at: CGPoint(x: 66, y: h - 56), fontSize: 15, weight: .regular, color: RGBAColor.pureWhite.withAlpha(0.5), into: ctx)
 
-        // Header bar inside main workspace
         drawText("production / cropmark-edge", at: CGPoint(x: 382, y: 26), fontSize: 20, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.88), into: ctx)
 
-        // Main heading + Primary Deploy button
         drawText("Release Telemetry", at: CGPoint(x: 382, y: 102), fontSize: 32, weight: .bold, color: .pureWhite, into: ctx)
         fillRoundedRect(
             CGRect(x: 1188, y: 98, width: 182, height: 48),
@@ -395,7 +367,6 @@ public enum SampleStudioFactory {
         )
         drawText("Deploy Now", at: CGPoint(x: 1222, y: 111), fontSize: 19, weight: .bold, color: .pureWhite, into: ctx)
 
-        // KPI Card 1: P95 Latency
         let card1 = CGRect(x: 382, y: 170, width: 316, height: 186)
         fillRoundedRect(card1, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
         strokeRoundedRect(card1, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
@@ -403,14 +374,12 @@ public enum SampleStudioFactory {
         drawText("18.4 ms", at: CGPoint(x: 412, y: 240), fontSize: 44, weight: .bold, color: .pureWhite, into: ctx)
         drawText("↓ 14.2% vs last release", at: CGPoint(x: 412, y: 306), fontSize: 17, weight: .semibold, color: .emeraldGreen, into: ctx)
 
-        // KPI Card 2: Request throughput sparkline
         let card2 = CGRect(x: 722, y: 170, width: 648, height: 186)
         fillRoundedRect(card2, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
         strokeRoundedRect(card2, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
         drawText("THROUGHPUT · LAST 24H", at: CGPoint(x: 752, y: 196), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
         drawText("42,890 req/min", at: CGPoint(x: 1170, y: 192), fontSize: 20, weight: .bold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
 
-        // Mini bar chart inside Card 2
         let bars: [CGFloat] = [0.42, 0.56, 0.48, 0.65, 0.72, 0.60, 0.78, 0.86, 0.82, 0.91, 0.88, 0.96, 0.84, 0.92, 0.99, 0.90]
         for (idx, level) in bars.enumerated() {
             let barW: CGFloat = 24
@@ -425,7 +394,6 @@ public enum SampleStudioFactory {
             fillRoundedRect(CGRect(x: bx, y: by, width: barW, height: bh), radius: 5, color: barColor, into: ctx)
         }
 
-        // Code & Build Output Card
         let codeCard = CGRect(x: 382, y: 384, width: 988, height: 224)
         fillRoundedRect(codeCard, radius: 16, color: CGColor(red: 0.106, green: 0.114, blue: 0.149, alpha: 1.0), into: ctx)
         strokeRoundedRect(codeCard, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
@@ -448,13 +416,11 @@ public enum SampleStudioFactory {
             )
         }
 
-        // Environment Secrets Card (with realistic token string that gets pixelated/blurred in showcase!)
         let secretCard = CGRect(x: 382, y: 634, width: 988, height: 214)
         fillRoundedRect(secretCard, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
         strokeRoundedRect(secretCard, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
         drawText("SIGNING & API CREDENTIALS", at: CGPoint(x: 412, y: 660), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
 
-        // Secret row box
         fillRoundedRect(
             CGRect(x: 412, y: 694, width: 928, height: 56),
             radius: 10,
@@ -476,8 +442,6 @@ public enum SampleStudioFactory {
         }
         return image
     }
-
-    // MARK: - CoreGraphics Drawing Primitives
 
     private enum FontStyle {
         case regular

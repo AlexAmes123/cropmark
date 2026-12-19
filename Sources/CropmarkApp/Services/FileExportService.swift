@@ -173,8 +173,6 @@ public enum FileExportService {
         return decodeImage(from: source, filename: nil)
     }
 
-    // MARK: - Helpers
-
     private static func decodeImage(
         from source: CGImageSource,
         filename: String?

@@ -13,7 +13,6 @@ struct EditorReducerTests {
     func createsAllAnnotationKinds() {
         var state = makeState()
 
-        // Arrow
         state = EditorReducer.reduce(state: state, action: .selectTool(.arrow))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 20, y: 20)))
         state = EditorReducer.reduce(state: state, action: .pointerDragged(point: ImagePoint(x: 120, y: 80)))
@@ -26,7 +25,6 @@ struct EditorReducerTests {
             Issue.record("Expected arrow annotation")
         }
 
-        // Rectangle
         state = EditorReducer.reduce(state: state, action: .selectTool(.rectangle))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 10, y: 10)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 90, y: 60)))
@@ -37,7 +35,6 @@ struct EditorReducerTests {
             Issue.record("Expected rectangle annotation")
         }
 
-        // Ellipse
         state = EditorReducer.reduce(state: state, action: .selectTool(.ellipse))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 150, y: 40)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 210, y: 100)))
@@ -48,7 +45,6 @@ struct EditorReducerTests {
             Issue.record("Expected ellipse annotation")
         }
 
-        // Highlight
         state = EditorReducer.reduce(state: state, action: .selectTool(.highlight))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 30, y: 120)))
         state = EditorReducer.reduce(state: state, action: .pointerDragged(point: ImagePoint(x: 80, y: 120)))
@@ -60,7 +56,6 @@ struct EditorReducerTests {
             Issue.record("Expected highlight annotation")
         }
 
-        // Pen
         state = EditorReducer.reduce(state: state, action: .selectTool(.pen))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 40, y: 160)))
         state = EditorReducer.reduce(state: state, action: .pointerDragged(point: ImagePoint(x: 50, y: 170)))
@@ -72,7 +67,6 @@ struct EditorReducerTests {
             Issue.record("Expected pen annotation")
         }
 
-        // Text
         state = EditorReducer.reduce(state: state, action: .selectTool(.text))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 60, y: 200)))
         #expect(state.document.annotations.count == 6)
@@ -87,7 +81,6 @@ struct EditorReducerTests {
             Issue.record("Expected text annotation")
         }
 
-        // Step badge
         state = EditorReducer.reduce(state: state, action: .selectTool(.stepBadge))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 260, y: 60)))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 300, y: 60)))
@@ -101,7 +94,6 @@ struct EditorReducerTests {
             Issue.record("Expected sequential step badges")
         }
 
-        // Redact
         state = EditorReducer.reduce(state: state, action: .selectTool(.redact))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 200, y: 180)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 320, y: 230)))
@@ -134,14 +126,12 @@ struct EditorReducerTests {
     func moveResizeAndArrowEndpointsWithSingleUndo() {
         var state = makeState()
 
-        // Create rectangle (100, 100, 80x60)
         state = EditorReducer.reduce(state: state, action: .selectTool(.rectangle))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 100, y: 100)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 180, y: 160)))
         let rectID = state.document.annotations[0].id
         let undoBeforeMove = state.history.undoCount
 
-        // Move via Select tool on top edge away from resize handles (topLeft is 100,100; top is 140,100)
         state = EditorReducer.reduce(state: state, action: .selectTool(.select))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 120, y: 100)))
         state = EditorReducer.reduce(state: state, action: .pointerDragged(point: ImagePoint(x: 140, y: 115)))
@@ -155,7 +145,6 @@ struct EditorReducerTests {
             Issue.record("Expected moved rectangle")
         }
 
-        // Resize bottomRight handle from (220, 190) to (260, 220)
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 220, y: 190)))
         state = EditorReducer.reduce(state: state, action: .pointerDragged(point: ImagePoint(x: 240, y: 205)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 260, y: 220)))
@@ -167,7 +156,6 @@ struct EditorReducerTests {
             Issue.record("Expected resized rectangle")
         }
 
-        // Undo resize returns to moved state
         state = EditorReducer.reduce(state: state, action: .undo)
         if case let .rectangle(restored) = state.document.annotations[0].kind {
             #expect(restored == ImageRect(x: 140, y: 130, width: 80, height: 60))
@@ -175,7 +163,6 @@ struct EditorReducerTests {
             Issue.record("Expected undone resize")
         }
 
-        // Undo move returns to original position
         state = EditorReducer.reduce(state: state, action: .undo)
         if case let .rectangle(orig) = state.document.annotations[0].kind {
             #expect(orig == ImageRect(x: 100, y: 100, width: 80, height: 60))
@@ -184,13 +171,11 @@ struct EditorReducerTests {
         }
         #expect(state.selectedAnnotationID == rectID)
 
-        // Create arrow and drag its control handle to bend it, and end handle to move tip
         state = EditorReducer.reduce(state: state, action: .selectTool(.arrow))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 20, y: 200)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 220, y: 200)))
 
         state = EditorReducer.reduce(state: state, action: .selectTool(.select))
-        // Midpoint control handle is at (120, 200)
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 120, y: 200)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 120, y: 170)))
 
@@ -202,7 +187,6 @@ struct EditorReducerTests {
             Issue.record("Expected curved arrow")
         }
 
-        // Drag end handle to (250, 210)
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 220, y: 200)))
         state = EditorReducer.reduce(state: state, action: .pointerUp(point: ImagePoint(x: 250, y: 210)))
         if case let .arrow(_, end, _) = state.document.annotations[1].kind {
@@ -216,11 +200,9 @@ struct EditorReducerTests {
     func cropApplyCancelReset() {
         var state = makeState(width: 400, height: 300)
 
-        // Place a step badge at (150, 120)
         state = EditorReducer.reduce(state: state, action: .selectTool(.stepBadge))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 150, y: 120)))
 
-        // Enter crop tool and cancel
         state = EditorReducer.reduce(state: state, action: .selectTool(.crop))
         state = EditorReducer.reduce(state: state, action: .setDraftCrop(ImageRect(x: 50, y: 40, width: 200, height: 150)))
         state = EditorReducer.reduce(state: state, action: .cancelCrop)
@@ -228,7 +210,6 @@ struct EditorReducerTests {
         #expect(state.draftCropRect == nil)
         #expect(state.activeTool == .select)
 
-        // Enter crop tool and apply (50, 40, 200x150)
         state = EditorReducer.reduce(state: state, action: .selectTool(.crop))
         state = EditorReducer.reduce(state: state, action: .setDraftCrop(ImageRect(x: 50, y: 40, width: 200, height: 150)))
         state = EditorReducer.reduce(state: state, action: .applyCrop)
@@ -236,13 +217,11 @@ struct EditorReducerTests {
         #expect(state.document.cropRect == ImageRect(x: 50, y: 40, width: 200, height: 150))
         #expect(state.document.croppedSize == ImageSize(width: 200, height: 150))
         if case let .stepBadge(center, _) = state.document.annotations[0].kind {
-            // Badge stays pinned to the same image pixel (150 - 50, 120 - 40)
             #expect(center == ImagePoint(x: 100, y: 80))
         } else {
             Issue.record("Expected translated step badge")
         }
 
-        // Reset crop shifts badge back to (150, 120)
         state = EditorReducer.reduce(state: state, action: .resetCrop)
         #expect(state.document.cropRect == nil)
         if case let .stepBadge(center, _) = state.document.annotations[0].kind {
@@ -251,7 +230,6 @@ struct EditorReducerTests {
             Issue.record("Expected restored step badge position")
         }
 
-        // Undo brings crop back
         state = EditorReducer.reduce(state: state, action: .undo)
         #expect(state.document.cropRect == ImageRect(x: 50, y: 40, width: 200, height: 150))
     }
@@ -260,12 +238,10 @@ struct EditorReducerTests {
     func duplicateNudgeDeleteAndBackdropCoalescing() {
         var state = makeState()
 
-        // Create step badge #1
         state = EditorReducer.reduce(state: state, action: .selectTool(.stepBadge))
         state = EditorReducer.reduce(state: state, action: .pointerDown(point: ImagePoint(x: 80, y: 80)))
         let firstID = state.document.annotations[0].id
 
-        // Duplicate creates badge #2 offset by (20, 20)
         state = EditorReducer.reduce(state: state, action: .duplicateSelected)
         #expect(state.document.annotations.count == 2)
         let secondID = state.document.annotations[1].id
@@ -277,24 +253,20 @@ struct EditorReducerTests {
             Issue.record("Expected duplicated step badge #2")
         }
 
-        // Nudge selected by (-5, 10)
         state = EditorReducer.reduce(state: state, action: .nudgeSelected(dx: -5, dy: 10))
         if case let .stepBadge(center, _) = state.document.annotations[1].kind {
             #expect(center == ImagePoint(x: 95, y: 110))
         }
 
-        // Send backward swaps z-order
         state = EditorReducer.reduce(state: state, action: .sendBackward)
         #expect(state.document.annotations.map(\.id) == [secondID, firstID])
         state = EditorReducer.reduce(state: state, action: .bringForward)
         #expect(state.document.annotations.map(\.id) == [firstID, secondID])
 
-        // Delete removes selected annotation
         state = EditorReducer.reduce(state: state, action: .deleteSelected)
         #expect(state.document.annotations.count == 1)
         #expect(state.selectedAnnotationID == nil)
 
-        // Live backdrop preview slider drags coalesce into 1 undo step on commit
         let undoCountBeforeSlider = state.history.undoCount
         var style = BackdropStyle.preset(.oceanDepth)
         style.padding = 40

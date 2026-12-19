@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import CoreGraphics
 import CropmarkCore
 import Foundation
@@ -183,8 +184,6 @@ private final class CaptureOverlayView: NSView {
         }
     }
 
-    // MARK: - Pointer & Keyboard Events
-
     override func mouseMoved(with event: NSEvent) {
         dispatch(.mouseMoved(to: localPoint(from: event)))
     }
@@ -212,14 +211,14 @@ private final class CaptureOverlayView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
-        switch event.keyCode {
-        case 53: // Escape
+        switch Int(event.keyCode) {
+        case Int(kVK_Escape):
             dispatch(.escapePressed)
-        case 49: // Space
+        case Int(kVK_Space):
             if !event.isARepeat {
                 dispatch(.spaceDown)
             }
-        case 8: // C
+        case Int(kVK_ANSI_C):
             if !event.isARepeat,
                event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
                 copyColorUnderCursor()
@@ -230,7 +229,7 @@ private final class CaptureOverlayView: NSView {
     }
 
     override func keyUp(with event: NSEvent) {
-        if event.keyCode == 49 {
+        if Int(event.keyCode) == Int(kVK_Space) {
             dispatch(.spaceUp)
         }
     }
@@ -321,22 +320,17 @@ private final class CaptureOverlayView: NSView {
         }
     }
 
-    // MARK: - CoreGraphics Drawing
-
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else {
             return
         }
 
-        // 1. Frozen display image at crisp 1:1 Retina pixel fidelity
         context.interpolationQuality = .none
         DocumentRenderer.drawImageUpright(snapshot.image, in: bounds, into: context)
         context.interpolationQuality = .high
 
-        // 2. Dimmed scrim outside the active selection or hovered window
         drawDimmedScrim(into: context)
 
-        // 3. Selection box / window hover chrome
         switch state.phase {
         case let .windowHover(candidate):
             if let candidate {
@@ -350,13 +344,11 @@ private final class CaptureOverlayView: NSView {
             break
         }
 
-        // 4. Live dimension pill
         var dimensionPillRect: CGRect?
         if let activeRect = state.activeSelectionRect, activeRect.width >= 1, activeRect.height >= 1 {
             dimensionPillRect = drawDimensionPill(for: activeRect.cgRect, into: context)
         }
 
-        // 5. Live 8x pixel loupe magnifier (in region/idle/repositioning modes)
         switch state.phase {
         case .idle, .selecting, .repositioning:
             drawPixelLoupe(avoiding: dimensionPillRect, into: context)
@@ -453,17 +445,14 @@ private final class CaptureOverlayView: NSView {
         )
 
         context.saveGState()
-        // Outer subtle dark hairline for contrast on light surfaces
         context.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.55))
         context.setLineWidth(1.0)
         context.stroke(aligned.insetBy(dx: -1, dy: -1))
 
-        // Crisp 1px white border
         context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.96))
         context.setLineWidth(1.0)
         context.stroke(aligned)
 
-        // Subtle signature corner crop marks when selection is large enough
         if rect.width >= 28, rect.height >= 28 {
             drawCornerCropMarks(around: rect, into: context)
         }
@@ -478,19 +467,15 @@ private final class CaptureOverlayView: NSView {
         let maxY = rect.maxY.rounded()
 
         let path = CGMutablePath()
-        // Top-left
         path.move(to: CGPoint(x: minX, y: minY + arm))
         path.addLine(to: CGPoint(x: minX, y: minY))
         path.addLine(to: CGPoint(x: minX + arm, y: minY))
-        // Top-right
         path.move(to: CGPoint(x: maxX - arm, y: minY))
         path.addLine(to: CGPoint(x: maxX, y: minY))
         path.addLine(to: CGPoint(x: maxX, y: minY + arm))
-        // Bottom-right
         path.move(to: CGPoint(x: maxX, y: maxY - arm))
         path.addLine(to: CGPoint(x: maxX, y: maxY))
         path.addLine(to: CGPoint(x: maxX - arm, y: maxY))
-        // Bottom-left
         path.move(to: CGPoint(x: minX + arm, y: maxY))
         path.addLine(to: CGPoint(x: minX, y: maxY))
         path.addLine(to: CGPoint(x: minX, y: maxY - arm))
@@ -552,13 +537,13 @@ private final class CaptureOverlayView: NSView {
     }
 
     private func drawPixelLoupe(avoiding avoidedRect: CGRect?, into context: CGContext) {
-        let gridPixels = 17 // Odd count so center pixel is exact
+        let gridPixels = 17
         let magnification: CGFloat = 8
-        let previewSide = CGFloat(gridPixels) * magnification // 136pt
+        let previewSide = CGFloat(gridPixels) * magnification
         let cardPadding: CGFloat = 8
         let footerHeight: CGFloat = 44
-        let cardWidth = previewSide + cardPadding * 2 // 152pt
-        let cardHeight = cardPadding + previewSide + footerHeight + cardPadding // 196pt
+        let cardWidth = previewSide + cardPadding * 2
+        let cardHeight = cardPadding + previewSide + footerHeight + cardPadding
         let edgeMargin: CGFloat = 14
         let cursorOffset: CGFloat = 24
 
@@ -584,10 +569,8 @@ private final class CaptureOverlayView: NSView {
             }
         }
 
-        // Card backdrop
         drawFrostedPill(in: cardRect, cornerRadius: 14, into: context)
 
-        // Zoomed 8x pixel viewport
         let previewRect = CGRect(
             x: cardRect.minX + cardPadding,
             y: cardRect.minY + cardPadding,
@@ -610,7 +593,6 @@ private final class CaptureOverlayView: NSView {
             into: context
         )
 
-        // Subtle pixel grid
         context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.09))
         context.setLineWidth(0.5)
         for i in 1..<gridPixels {
@@ -622,7 +604,6 @@ private final class CaptureOverlayView: NSView {
         }
         context.strokePath()
 
-        // Crosshair ticks along viewport edges
         let centerIndex = gridPixels / 2
         let centerRect = CGRect(
             x: previewRect.minX + CGFloat(centerIndex) * magnification,
@@ -633,7 +614,6 @@ private final class CaptureOverlayView: NSView {
 
         context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.45))
         context.setLineWidth(1.0)
-        // Top, bottom, left, right ticks
         context.move(to: CGPoint(x: centerRect.midX, y: previewRect.minY))
         context.addLine(to: CGPoint(x: centerRect.midX, y: previewRect.minY + 10))
         context.move(to: CGPoint(x: centerRect.midX, y: previewRect.maxY - 10))
@@ -644,7 +624,6 @@ private final class CaptureOverlayView: NSView {
         context.addLine(to: CGPoint(x: previewRect.maxX, y: centerRect.midY))
         context.strokePath()
 
-        // Highlighted center pixel box (double contrast border)
         context.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.85))
         context.setLineWidth(2.0)
         context.stroke(centerRect.insetBy(dx: -0.5, dy: -0.5))
@@ -654,7 +633,6 @@ private final class CaptureOverlayView: NSView {
 
         context.restoreGState()
 
-        // Viewport inner hairline
         context.saveGState()
         context.addPath(previewPath)
         context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.16))
@@ -662,7 +640,6 @@ private final class CaptureOverlayView: NSView {
         context.strokePath()
         context.restoreGState()
 
-        // Footer: color swatch + hex (or Copied confirmation) + hint
         let footerTop = previewRect.maxY + 7
         let sampledColor = sampleColorAtCursor() ?? .inkBlack
 

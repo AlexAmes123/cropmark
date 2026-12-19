@@ -217,8 +217,6 @@ public enum ScreenCaptureService {
         )
     }
 
-    // MARK: - Helpers
-
     private static func extractWindowCandidates(
         from scWindows: [SCWindow],
         display: SCDisplay,

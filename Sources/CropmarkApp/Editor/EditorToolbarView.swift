@@ -24,7 +24,6 @@ public struct EditorToolbarView: View {
 
     public var body: some View {
         HStack(spacing: 8) {
-            // 1. Annotation & Crop Tools
             HStack(spacing: 2) {
                 ForEach(EditorTool.allCases) { tool in
                     toolButton(for: tool)
@@ -39,14 +38,12 @@ public struct EditorToolbarView: View {
 
             toolbarDivider
 
-            // 2. Quick Color Palette
             HStack(spacing: 4) {
                 ForEach(RGBAColor.palette, id: \.self) { swatch in
                     colorSwatchButton(swatch)
                 }
             }
 
-            // Stroke width popover
             Button {
                 showStrokePopover.toggle()
             } label: {
@@ -103,7 +100,6 @@ public struct EditorToolbarView: View {
                 .padding(12)
             }
 
-            // Undo / Redo
             HStack(spacing: 2) {
                 iconButton(
                     symbol: "arrow.uturn.backward",
@@ -123,7 +119,6 @@ public struct EditorToolbarView: View {
 
             Spacer(minLength: 4)
 
-            // 3. Zoom Pill
             HStack(spacing: 1) {
                 Button {
                     store.zoomOut(viewportSize: viewportSize)
@@ -163,7 +158,6 @@ public struct EditorToolbarView: View {
 
             toolbarDivider
 
-            // 4. Smart Utilities: OCR, Pin, Drag-Out PNG Chip
             HStack(spacing: 2) {
                 iconButton(
                     symbol: store.isRecognizingText ? "hourglass" : "doc.text.viewfinder",
@@ -180,7 +174,6 @@ public struct EditorToolbarView: View {
                     onPin()
                 }
 
-                // Draggable PNG chip for dragging straight into Slack, GitHub, Finder, or Mail
                 HStack(spacing: 3) {
                     Image(systemName: "arrow.up.forward.square")
                         .font(.system(size: 12, weight: .medium))
@@ -204,7 +197,6 @@ public struct EditorToolbarView: View {
                 }
             }
 
-            // 5. Primary Export Actions
             Button {
                 store.copyToClipboard()
             } label: {

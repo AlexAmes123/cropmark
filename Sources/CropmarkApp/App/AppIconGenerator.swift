@@ -39,17 +39,14 @@ public enum AppIconGenerator {
         ctx.interpolationQuality = .high
         ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
 
-        // Top-left coordinate system (+y downward)
         ctx.translateBy(x: 0, y: s)
         ctx.scaleBy(x: 1, y: -1)
 
-        // Standard macOS Big Sur+ Dock icon margin (~10% inset)
         let margin = s * 0.098
         let tileRect = CGRect(x: margin, y: margin, width: s - margin * 2, height: s - margin * 2)
         let cornerRadius = tileRect.width * 0.2237
         let squirclePath = continuousRoundedRect(in: tileRect, radius: cornerRadius)
 
-        // 1. Soft Dock drop shadow
         ctx.saveGState()
         ctx.setShadow(
             offset: CGSize(width: 0, height: -s * 0.022),
@@ -61,7 +58,6 @@ public enum AppIconGenerator {
         ctx.fillPath()
         ctx.restoreGState()
 
-        // 2. Deep graphite-to-midnight-indigo studio backdrop inside squircle
         ctx.saveGState()
         ctx.addPath(squirclePath)
         ctx.clip()
@@ -80,7 +76,6 @@ public enum AppIconGenerator {
             )
         }
 
-        // Ambient indigo & warm coral studio glows
         let indigoGlowColors = [
             CGColor(red: 0.31, green: 0.42, blue: 0.96, alpha: 0.34),
             CGColor(red: 0.31, green: 0.42, blue: 0.96, alpha: 0.0)
@@ -111,7 +106,6 @@ public enum AppIconGenerator {
             )
         }
 
-        // Top specular studio sheen
         let sheenRect = CGRect(
             x: tileRect.minX - tileRect.width * 0.1,
             y: tileRect.minY - tileRect.height * 0.28,
@@ -135,7 +129,6 @@ public enum AppIconGenerator {
             ctx.restoreGState()
         }
 
-        // 3. Frosted translucent inner viewfinder card
         let cardInset = tileRect.width * 0.215
         let cardRect = tileRect.insetBy(dx: cardInset, dy: cardInset)
         let cardRadius = cardRect.width * 0.18
@@ -152,7 +145,6 @@ public enum AppIconGenerator {
         ctx.fillPath()
         ctx.restoreGState()
 
-        // Inner frosted gradient & subtle rule-of-thirds lines
         ctx.saveGState()
         ctx.addPath(cardPath)
         ctx.clip()
@@ -185,7 +177,6 @@ public enum AppIconGenerator {
         }
         ctx.restoreGState()
 
-        // Card crisp glass edge
         ctx.saveGState()
         ctx.addPath(cardPath)
         ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.28))
@@ -193,26 +184,21 @@ public enum AppIconGenerator {
         ctx.strokePath()
         ctx.restoreGState()
 
-        // 4. Crisp white geometric corner crop marks
         let frameInset = tileRect.width * 0.145
         let markRect = tileRect.insetBy(dx: frameInset, dy: frameInset)
         let arm = markRect.width * 0.23
         let strokeW = max(1.6, tileRect.width * 0.052)
 
         let marksPath = CGMutablePath()
-        // Top-left
         marksPath.move(to: CGPoint(x: markRect.minX, y: markRect.minY + arm))
         marksPath.addLine(to: CGPoint(x: markRect.minX, y: markRect.minY))
         marksPath.addLine(to: CGPoint(x: markRect.minX + arm, y: markRect.minY))
-        // Top-right
         marksPath.move(to: CGPoint(x: markRect.maxX - arm, y: markRect.minY))
         marksPath.addLine(to: CGPoint(x: markRect.maxX, y: markRect.minY))
         marksPath.addLine(to: CGPoint(x: markRect.maxX, y: markRect.minY + arm))
-        // Bottom-right
         marksPath.move(to: CGPoint(x: markRect.maxX, y: markRect.maxY - arm))
         marksPath.addLine(to: CGPoint(x: markRect.maxX, y: markRect.maxY))
         marksPath.addLine(to: CGPoint(x: markRect.maxX - arm, y: markRect.maxY))
-        // Bottom-left
         marksPath.move(to: CGPoint(x: markRect.minX + arm, y: markRect.maxY))
         marksPath.addLine(to: CGPoint(x: markRect.minX, y: markRect.maxY))
         marksPath.addLine(to: CGPoint(x: markRect.minX, y: markRect.maxY - arm))
@@ -231,7 +217,6 @@ public enum AppIconGenerator {
         ctx.strokePath()
         ctx.restoreGState()
 
-        // 5. Vibrant coral-red tapered accent arrow + precision shutter dot inside the viewfinder
         let arrowStart = CGPoint(
             x: cardRect.minX + cardRect.width * 0.24,
             y: cardRect.maxY - cardRect.height * 0.24
@@ -248,7 +233,6 @@ public enum AppIconGenerator {
             into: ctx
         )
 
-        // Subtle shutter accent dot in top-left of card
         let dotRadius = max(1.2, tileRect.width * 0.036)
         let dotCenter = CGPoint(
             x: cardRect.minX + cardRect.width * 0.24,
@@ -265,9 +249,8 @@ public enum AppIconGenerator {
         ctx.fillEllipse(in: dotRect)
         ctx.restoreGState()
 
-        ctx.restoreGState() // end squircle clip
+        ctx.restoreGState()
 
-        // 6. Crisp subtle inner highlight rim around squircle
         ctx.saveGState()
         let rimWidth = max(1.0, s * 0.007)
         let rimRect = tileRect.insetBy(dx: rimWidth * 0.5, dy: rimWidth * 0.5)
@@ -396,7 +379,6 @@ public enum AppIconGenerator {
         ctx.fillPath()
         ctx.restoreGState()
 
-        // Luminous coral-to-orange gradient overlay inside arrow
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip()

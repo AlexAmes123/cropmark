@@ -33,7 +33,6 @@ struct HitTestingTests {
         )
         let apex = arrow.arrowEndpointPoint(for: .control)!
         #expect(arrow.hitTest(point: apex, tolerance: 10))
-        // Straight chord midpoint (150, 200) is 40px away from the curve apex -> should miss
         #expect(!arrow.hitTest(point: ImagePoint(x: 150, y: 200), tolerance: 10))
     }
 

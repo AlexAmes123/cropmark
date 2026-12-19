@@ -9,7 +9,6 @@ struct CanvasViewportTests {
         let canvas = ImageSize(width: 1000, height: 500)
         let viewportSize = CGSize(width: 564, height: 464)
         let scale = CanvasViewport.fitScale(canvasSize: canvas, viewportSize: viewportSize, margin: 32)
-        // Available is 500x400 -> limiting axis is width: 500 / 1000 = 0.5
         #expect(abs(scale - 0.5) < 0.0001)
 
         let fitted = CanvasViewport.fitted(canvasSize: canvas, viewportSize: viewportSize, margin: 32)

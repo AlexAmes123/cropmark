@@ -43,8 +43,6 @@ public struct InspectorPanelView: View {
         }
     }
 
-    // MARK: - Canvas & Backdrop Section
-
     private var canvasBackdropSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -72,7 +70,6 @@ public struct InspectorPanelView: View {
                 .controlSize(.mini)
             }
 
-            // 3-column visual preset swatch grid
             LazyVGrid(
                 columns: [
                     GridItem(.flexible(), spacing: 8),
@@ -133,7 +130,6 @@ public struct InspectorPanelView: View {
                         store.send(.updateBackdrop(updated, commit: commit))
                     }
 
-                    // Aspect ratio pill bar
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Aspect Ratio")
                             .font(.system(size: 11, weight: .medium))
@@ -281,8 +277,6 @@ public struct InspectorPanelView: View {
         }
     }
 
-    // MARK: - Selection / Tool Style Section
-
     private var styleSection: some View {
         let selected = store.state.selectedAnnotation
         let activeTool = store.state.activeTool
@@ -301,7 +295,6 @@ public struct InspectorPanelView: View {
             if isRedactContext {
                 redactControls
             } else {
-                // Palette swatches
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Color")
                         .font(.system(size: 11, weight: .medium))
@@ -330,7 +323,6 @@ public struct InspectorPanelView: View {
                     }
                 }
 
-                // Stroke Width or Font Size
                 if isFontContext {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
@@ -374,7 +366,6 @@ public struct InspectorPanelView: View {
                     }
                 }
 
-                // Optional Fill toggle for rectangle / ellipse
                 if isShapeContext {
                     Toggle("Fill Shape", isOn: Binding(
                         get: { store.state.activeStyle.fillColor != nil },
@@ -388,7 +379,6 @@ public struct InspectorPanelView: View {
                     .controlSize(.mini)
                 }
 
-                // Background Pill toggle for selected text
                 if isTextContext, let selected, case let .text(_, _, _, bgPill) = selected.kind {
                     Toggle("Background Pill", isOn: Binding(
                         get: { bgPill },
@@ -399,7 +389,6 @@ public struct InspectorPanelView: View {
                     .controlSize(.mini)
                 }
 
-                // Drop Shadow toggle
                 Toggle("Drop Shadow", isOn: Binding(
                     get: { store.state.activeStyle.hasShadow },
                     set: { store.setHasShadow($0) }
@@ -469,8 +458,6 @@ public struct InspectorPanelView: View {
             }
         }
     }
-
-    // MARK: - Selected Layer Controls
 
     private var selectedLayerSection: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -545,8 +532,6 @@ public struct InspectorPanelView: View {
         }
     }
 
-    // MARK: - Status Footer
-
     private var statusFooter: some View {
         let out = store.document.outputSize
         let w = max(1, Int(out.width.rounded()))
@@ -565,8 +550,6 @@ public struct InspectorPanelView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
     }
-
-    // MARK: - Context Helpers
 
     private func isRedactSelectedOrActive(selected: Annotation?, tool: EditorTool) -> Bool {
         if let selected {

@@ -83,7 +83,6 @@ public final class EditorStore: ObservableObject {
         state = nextState
         let updatedSize = activeCanvasSize
 
-        // Keep the canvas visually centered when backdrop padding or aspect ratio changes smoothly.
         if previousSize != updatedSize {
             let dx = (previousSize.width - updatedSize.width) * 0.5 * viewport.zoom
             let dy = (previousSize.height - updatedSize.height) * 0.5 * viewport.zoom
@@ -149,8 +148,6 @@ public final class EditorStore: ObservableObject {
             }
         }
     }
-
-    // MARK: - Output Actions
 
     @discardableResult
     public func copyToClipboard() -> Bool {
@@ -234,8 +231,6 @@ public final class EditorStore: ObservableObject {
         return FileExportService.writeTempDragFile(rendered, backingScale: backingScale)
     }
 
-    // MARK: - Viewport Navigation
-
     public func zoomIn(viewportSize: CGSize? = nil) {
         let anchor = viewportSize.map { CGPoint(x: $0.width * 0.5, y: $0.height * 0.5) }
             ?? canvasCenterInView()
@@ -255,7 +250,6 @@ public final class EditorStore: ObservableObject {
             viewportSize: viewportSize,
             margin: margin
         )
-        // Avoid upscaling small screenshots above 100% on initial fit.
         let clampedScale = min(1.0, fitted.zoom)
         let canvas = activeCanvasSize
         let offset = CGPoint(

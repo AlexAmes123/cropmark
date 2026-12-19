@@ -51,9 +51,13 @@ private final class CarbonHotKeyHandles: @unchecked Sendable {
     }
 }
 
+private func fourCharCode(_ string: String) -> OSType {
+    string.utf8.reduce(0) { ($0 << 8) | OSType($1) }
+}
+
 @MainActor
 public final class HotKeyManager {
-    private static let signature: OSType = 0x4352504D // "CRPM"
+    private static let crpmSignature: OSType = fourCharCode("CRPM")
 
     private let handles = CarbonHotKeyHandles()
     private var actionHandler: (@MainActor (HotKeyAction) -> Void)?
@@ -87,7 +91,7 @@ public final class HotKeyManager {
             )
 
             guard status == noErr,
-                  hotKeyID.signature == HotKeyManager.signature,
+                  hotKeyID.signature == HotKeyManager.crpmSignature,
                   let action = HotKeyAction(rawValue: hotKeyID.id) else {
                 return OSStatus(eventNotHandledErr)
             }
@@ -115,7 +119,7 @@ public final class HotKeyManager {
 
         for action in HotKeyAction.allCases {
             var hotKeyRef: EventHotKeyRef?
-            let hotKeyID = EventHotKeyID(signature: Self.signature, id: action.rawValue)
+            let hotKeyID = EventHotKeyID(signature: Self.crpmSignature, id: action.rawValue)
             let registerStatus = RegisterEventHotKey(
                 action.keyCode,
                 action.modifiers,

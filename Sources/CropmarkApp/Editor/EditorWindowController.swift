@@ -101,8 +101,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         store.showToast("Pinned Floating Window", symbol: "pin.fill")
     }
 
-    // MARK: - Responder Actions (standard macOS Main Menu integration)
-
     @objc public func undo(_ sender: Any?) {
         store.send(.undo)
     }
@@ -149,8 +147,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         }
     }
 
-    // MARK: - Keyboard Shortcut Monitor
-
     private func installShortcutMonitor() {
         removeShortcutMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -171,7 +167,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             return event
         }
 
-        // Never hijack standard text editing shortcuts when user is typing inside inline text editor.
         let isEditingTextField = window.firstResponder is NSTextView
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         let chars = event.charactersIgnoringModifiers?.lowercased() ?? ""
@@ -233,8 +228,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         return event
     }
 
-    // MARK: - Window Sizing
-
     private static func preferredWindowFrame(imageSize: CGSize) -> NSRect {
         let screen = NSScreen.main ?? NSScreen.screens.first
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
@@ -255,8 +248,6 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
         return NSRect(x: originX, y: originY, width: width, height: height)
     }
 }
-
-// MARK: - SwiftUI Root Layout
 
 private struct EditorRootView: View {
     @ObservedObject var store: EditorStore
@@ -282,7 +273,6 @@ private struct EditorRootView: View {
                         onViewportSizeChange(size)
                     }
 
-                    // Floating inline Crop Action bar
                     if store.state.activeTool == .crop {
                         VStack {
                             Spacer()
@@ -292,7 +282,6 @@ private struct EditorRootView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
 
-                    // Floating glass Toast HUD
                     if let toast = store.toastMessage {
                         VStack {
                             Spacer()
