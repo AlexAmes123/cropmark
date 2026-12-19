@@ -139,7 +139,13 @@ EOF
 
 SIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
 echo "Signing $APP_BUNDLE (identity: $SIGN_IDENTITY)..."
-codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+    codesign --force --deep --sign - \
+        -r='designated => identifier "com.cropmark.app"' \
+        "$APP_BUNDLE"
+else
+    codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+fi
 
 BUNDLE_SIZE="$(du -sh "$APP_BUNDLE" | awk '{print $1}')"
 echo "Built $APP_BUNDLE ($BUNDLE_SIZE)"
