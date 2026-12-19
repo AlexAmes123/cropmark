@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain versions
+        run: |
+          sw_vers
+          swift --version
+          xcode-select -p
+
+      - name: Strict Swift 6 build
+        run: |
+          mkdir -p .build/module-cache
+          CLANG_MODULE_CACHE_PATH="$PWD/.build/module-cache" \
+            swift build --disable-sandbox \
+            -Xswiftc -module-cache-path -Xswiftc "$PWD/.build/module-cache" \
+            -Xswiftc -warnings-as-errors
+
+      - name: Run Swift Testing suite
+        run: ./scripts/test.sh
+
+      - name: Build and sign app bundle
+        run: ./scripts/build-app.sh
+
+      - name: Verify bundle signature, plist, and render smoke test
+        run: |
+          codesign --verify --deep --strict dist/Cropmark.app
+          plutil -lint dist/Cropmark.app/Contents/Info.plist
+          dist/Cropmark.app/Contents/MacOS/Cropmark --smoke-test
