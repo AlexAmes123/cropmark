@@ -73,13 +73,22 @@ public enum DocumentRenderer {
                 into: context
             )
             if document.backdrop.insetPadding > 0 {
-                let insetColor = document.backdrop.insetColor ?? RGBAColor.pureWhite.withAlpha(0.22)
+                let insetColor = document.backdrop.insetColor ?? RGBAColor.pureWhite.withAlpha(0.18)
                 let insetRadius = document.backdrop.cornerRadius + document.backdrop.insetPadding * 0.5
                 let insetPath = roundedRectPath(in: layout.insetFrame.cgRect, radius: insetRadius)
                 context.saveGState()
                 context.addPath(insetPath)
                 context.setFillColor(insetColor.cgColor)
                 context.fillPath()
+                context.restoreGState()
+
+                context.saveGState()
+                let borderRect = layout.insetFrame.cgRect.insetBy(dx: 0.5, dy: 0.5)
+                let borderPath = roundedRectPath(in: borderRect, radius: max(0, insetRadius - 0.5))
+                context.addPath(borderPath)
+                context.setStrokeColor(RGBAColor.pureWhite.withAlpha(0.20).cgColor)
+                context.setLineWidth(1.0)
+                context.strokePath()
                 context.restoreGState()
             }
         }
@@ -100,7 +109,7 @@ public enum DocumentRenderer {
         if document.backdrop.isEnabled, clipRadius > 0 {
             context.saveGState()
             context.addPath(roundedRectPath(in: screenshotRect.insetBy(dx: 0.5, dy: 0.5), radius: max(0, clipRadius - 0.5)))
-            context.setStrokeColor(RGBAColor.pureWhite.withAlpha(0.18).cgColor)
+            context.setStrokeColor(RGBAColor.pureWhite.withAlpha(0.14).cgColor)
             context.setLineWidth(1.0)
             context.strokePath()
             context.restoreGState()
@@ -227,28 +236,31 @@ public enum DocumentRenderer {
             let effectiveStops = stops.isEmpty ? [RGBAColor.inkBlack, RGBAColor.skyBlue] : stops
             drawLinearGradient(colors: effectiveStops, angleDegrees: angleDegrees, in: rect, colorSpace: colorSpace, into: context)
 
-            let lobes: [(center: CGPoint, color: RGBAColor, radiusScale: CGFloat)] = [
+            let lobes: [(center: CGPoint, color: RGBAColor, radiusScale: CGFloat, opacity: CGFloat)] = [
                 (
                     CGPoint(x: rect.minX + rect.width * 0.18, y: rect.minY + rect.height * 0.22),
                     effectiveStops.first ?? .pureWhite,
-                    0.75
+                    0.75,
+                    0.36
                 ),
                 (
                     CGPoint(x: rect.minX + rect.width * 0.84, y: rect.minY + rect.height * 0.78),
                     effectiveStops.last ?? .skyBlue,
-                    0.8
+                    0.8,
+                    0.38
                 ),
                 (
                     CGPoint(x: rect.minX + rect.width * 0.76, y: rect.minY + rect.height * 0.2),
                     effectiveStops[effectiveStops.count / 2],
-                    0.58
+                    0.58,
+                    0.28
                 )
             ]
 
             let maxDim = max(rect.width, rect.height)
             for lobe in lobes {
                 let colors = [
-                    lobe.color.withAlpha(0.42).cgColor,
+                    lobe.color.withAlpha(lobe.opacity).cgColor,
                     lobe.color.withAlpha(0.0).cgColor
                 ] as CFArray
                 if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: [0, 1]) {
@@ -264,6 +276,26 @@ public enum DocumentRenderer {
                     )
                     context.restoreGState()
                 }
+            }
+
+            let vignetteColors = [
+                CGColor(red: 0, green: 0, blue: 0, alpha: 0.0),
+                CGColor(red: 0, green: 0, blue: 0, alpha: 0.18)
+            ] as CFArray
+            if let vignette = CGGradient(colorsSpace: colorSpace, colors: vignetteColors, locations: [0.35, 1.0]) {
+                let center = CGPoint(x: rect.midX, y: rect.midY)
+                let endRadius = hypot(rect.width, rect.height) * 0.56
+                context.saveGState()
+                context.clip(to: rect)
+                context.drawRadialGradient(
+                    vignette,
+                    startCenter: center,
+                    startRadius: 0,
+                    endCenter: center,
+                    endRadius: endRadius,
+                    options: [.drawsAfterEndLocation]
+                )
+                context.restoreGState()
             }
         }
     }
@@ -321,8 +353,9 @@ public enum DocumentRenderer {
         let path = roundedRectPath(in: frame, radius: cornerRadius)
 
         let layers: [(offsetY: CGFloat, blur: CGFloat, opacityScale: CGFloat)] = [
-            (shadowRadius * 0.42, shadowRadius * 1.15, 0.72),
-            (shadowRadius * 0.14, shadowRadius * 0.35, 0.45)
+            (shadowRadius * 0.48, shadowRadius * 1.35, 0.56),
+            (shadowRadius * 0.22, shadowRadius * 0.55, 0.42),
+            (max(1, shadowRadius * 0.05), max(3, shadowRadius * 0.14), 0.36)
         ]
 
         for layer in layers {
@@ -790,15 +823,19 @@ public enum DocumentRenderer {
         context.setFillColor(RGBAColor.pureWhite.withAlpha(style.opacity).cgColor)
         context.fillEllipse(in: circleRect)
 
-        let ringWidth = max(2.5, radius * 0.14)
+        let ringWidth = max(2.2, radius * 0.125)
         let innerRect = circleRect.insetBy(dx: ringWidth, dy: ringWidth)
         context.setShadow(offset: .zero, blur: 0, color: nil)
         context.setFillColor(style.strokeColor.withAlpha(style.opacity).cgColor)
         context.fillEllipse(in: innerRect)
 
+        context.setStrokeColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.12 * style.opacity))
+        context.setLineWidth(1.0)
+        context.strokeEllipse(in: innerRect.insetBy(dx: 0.5, dy: 0.5))
+
         let label = "\(number)"
         let fontSize = radius * 1.08
-        let font = CTFontCreateWithName("HelveticaNeue-Bold" as CFString, fontSize, nil)
+        let font = Annotation.makeUIFont(size: fontSize, weight: 0.40)
         let textColor = contrastingTextColor(for: style.strokeColor).withAlpha(style.opacity)
         let attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
@@ -846,7 +883,7 @@ public enum DocumentRenderer {
 
         if backgroundPill {
             let pillRadius = min(style.cornerRadius > 0 ? style.cornerRadius : 10, box.height * 0.45)
-            let pillColor = (style.fillColor ?? style.strokeColor).withAlpha(0.94 * style.opacity)
+            let pillColor = (style.fillColor ?? style.strokeColor).withAlpha(0.95 * style.opacity)
             context.addPath(roundedRectPath(in: box, radius: pillRadius))
             context.setFillColor(pillColor.cgColor)
             context.fillPath()
@@ -855,12 +892,21 @@ public enum DocumentRenderer {
             let pad = Annotation.textPillPadding(fontSize: style.fontSize)
             textRect = box.insetBy(dx: pad.horizontal, dy: pad.vertical)
             foregroundColor = contrastingTextColor(for: pillColor).withAlpha(style.opacity)
+
+            let luminance = 0.2126 * pillColor.red + 0.7152 * pillColor.green + 0.0722 * pillColor.blue
+            let rimColor = luminance > 0.68
+                ? RGBAColor.inkBlack.withAlpha(0.10 * style.opacity).cgColor
+                : RGBAColor.pureWhite.withAlpha(0.20 * style.opacity).cgColor
+            context.addPath(roundedRectPath(in: box.insetBy(dx: 0.5, dy: 0.5), radius: max(0, pillRadius - 0.5)))
+            context.setStrokeColor(rimColor)
+            context.setLineWidth(1.0)
+            context.strokePath()
         } else {
             textRect = box
             foregroundColor = style.strokeColor.withAlpha(style.opacity)
         }
 
-        let font = CTFontCreateWithName("HelveticaNeue-Medium" as CFString, style.fontSize, nil)
+        let font = Annotation.makeUIFont(size: style.fontSize, weight: 0.23)
         let attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): foregroundColor.cgColor

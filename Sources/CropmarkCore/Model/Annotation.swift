@@ -65,13 +65,13 @@ public struct RGBAColor: Sendable, Equatable, Hashable, Codable {
         RGBAColor(red: red, green: green, blue: blue, alpha: newAlpha)
     }
 
-    public static let coralRed = RGBAColor(red: 1.0, green: 0.271, blue: 0.227)
-    public static let amberOrange = RGBAColor(red: 1.0, green: 0.624, blue: 0.039)
-    public static let sunnyYellow = RGBAColor(red: 1.0, green: 0.839, blue: 0.039)
-    public static let emeraldGreen = RGBAColor(red: 0.188, green: 0.820, blue: 0.345)
-    public static let skyBlue = RGBAColor(red: 0.039, green: 0.518, blue: 1.0)
-    public static let royalViolet = RGBAColor(red: 0.749, green: 0.353, blue: 0.949)
-    public static let inkBlack = RGBAColor(red: 0.110, green: 0.110, blue: 0.118)
+    public static let coralRed = RGBAColor(red: 0.965, green: 0.302, blue: 0.247)
+    public static let amberOrange = RGBAColor(red: 0.961, green: 0.608, blue: 0.137)
+    public static let sunnyYellow = RGBAColor(red: 0.980, green: 0.808, blue: 0.165)
+    public static let emeraldGreen = RGBAColor(red: 0.184, green: 0.788, blue: 0.416)
+    public static let skyBlue = RGBAColor(red: 0.157, green: 0.533, blue: 0.969)
+    public static let royalViolet = RGBAColor(red: 0.647, green: 0.392, blue: 0.933)
+    public static let inkBlack = RGBAColor(red: 0.098, green: 0.102, blue: 0.118)
     public static let pureWhite = RGBAColor(red: 1.0, green: 1.0, blue: 1.0)
     public static let clear = RGBAColor(red: 0, green: 0, blue: 0, alpha: 0)
 
@@ -222,8 +222,22 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
         return ImagePoint(x: x, y: y)
     }
 
+    public static func makeUIFont(size: CGFloat, weight: CGFloat = 0.0) -> CTFont {
+        let clampedSize = max(8, size)
+        let baseFont = CTFontCreateUIFontForLanguage(.system, clampedSize, nil)
+            ?? CTFontCreateWithName("HelveticaNeue" as CFString, clampedSize, nil)
+        guard abs(weight) > 0.001 else {
+            return baseFont
+        }
+        let baseDescriptor = CTFontCopyFontDescriptor(baseFont)
+        let traits: [CFString: Any] = [kCTFontWeightTrait: weight]
+        let attributes: [CFString: Any] = [kCTFontTraitsAttribute: traits]
+        let weightedDescriptor = CTFontDescriptorCreateCopyWithAttributes(baseDescriptor, attributes as CFDictionary)
+        return CTFontCreateWithFontDescriptor(weightedDescriptor, clampedSize, nil)
+    }
+
     public static func textPillPadding(fontSize: CGFloat) -> (horizontal: CGFloat, vertical: CGFloat) {
-        (horizontal: max(10, fontSize * 0.55), vertical: max(6, fontSize * 0.32))
+        (horizontal: max(12, fontSize * 0.6), vertical: max(7, fontSize * 0.34))
     }
 
     public static func measureTextSize(
@@ -233,7 +247,7 @@ public struct Annotation: Sendable, Equatable, Hashable, Codable, Identifiable {
         backgroundPill: Bool
     ) -> ImageSize {
         let displayText = text.isEmpty ? "Text" : text
-        let font = CTFontCreateWithName("HelveticaNeue-Medium" as CFString, max(8, fontSize), nil)
+        let font = makeUIFont(size: max(8, fontSize), weight: 0.23)
         let attributes: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font
         ]

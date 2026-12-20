@@ -355,6 +355,8 @@ private final class CaptureOverlayView: NSView {
         case .windowHover:
             break
         }
+
+        drawShortcutHintBar(into: context)
     }
 
     private func drawDimmedScrim(into context: CGContext) {
@@ -394,29 +396,48 @@ private final class CaptureOverlayView: NSView {
         context.strokePath()
         context.restoreGState()
 
-        let labelText: String
+        let titleAttr = NSMutableAttributedString()
         if candidate.title.isEmpty || candidate.title == candidate.ownerName {
-            labelText = candidate.ownerName
+            titleAttr.append(NSAttributedString(
+                string: truncatedWindowText(candidate.ownerName, maxLength: 56),
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 12.5, weight: .semibold),
+                    .foregroundColor: NSColor.white
+                ]
+            ))
         } else {
-            labelText = "\(candidate.ownerName) — \(candidate.title)"
+            let ownerText = truncatedWindowText(candidate.ownerName, maxLength: 26)
+            let subtitleText = truncatedWindowText(candidate.title, maxLength: 36)
+            titleAttr.append(NSAttributedString(
+                string: ownerText,
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 12.5, weight: .semibold),
+                    .foregroundColor: NSColor.white
+                ]
+            ))
+            titleAttr.append(NSAttributedString(
+                string: "  \(subtitleText)",
+                attributes: [
+                    .font: NSFont.systemFont(ofSize: 12.5, weight: .regular),
+                    .foregroundColor: NSColor.white.withAlphaComponent(0.65)
+                ]
+            ))
         }
 
-        drawWindowTitlePill(text: labelText, in: rect, into: context)
+        drawWindowTitlePill(attributedText: titleAttr, in: rect, into: context)
     }
 
-    private func drawWindowTitlePill(text: String, in windowRect: CGRect, into context: CGContext) {
-        let truncated = text.count > 56 ? String(text.prefix(55)) + "…" : text
-        let attrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 13, weight: .semibold),
-            .foregroundColor: NSColor.white
-        ]
-        let nsText = truncated as NSString
-        let textSize = nsText.size(withAttributes: attrs)
+    private func truncatedWindowText(_ text: String, maxLength: Int) -> String {
+        text.count > maxLength ? String(text.prefix(max(1, maxLength - 1))) + "…" : text
+    }
+
+    private func drawWindowTitlePill(attributedText: NSAttributedString, in windowRect: CGRect, into context: CGContext) {
+        let textSize = attributedText.size()
 
         let horizontalPad: CGFloat = 14
         let verticalPad: CGFloat = 7
-        let pillWidth = min(bounds.width - 32, textSize.width + horizontalPad * 2)
-        let pillHeight = textSize.height + verticalPad * 2
+        let pillWidth = min(bounds.width - 32, ceil(textSize.width) + horizontalPad * 2)
+        let pillHeight = ceil(textSize.height) + verticalPad * 2
 
         let preferredY = windowRect.height > 90
             ? windowRect.minY + 18
@@ -433,7 +454,7 @@ private final class CaptureOverlayView: NSView {
             width: pillWidth - horizontalPad * 2,
             height: textSize.height
         )
-        nsText.draw(in: textRect, withAttributes: attrs)
+        attributedText.draw(in: textRect)
     }
 
     private func drawRegionSelection(_ rect: CGRect, into context: CGContext) {
@@ -541,7 +562,7 @@ private final class CaptureOverlayView: NSView {
         let magnification: CGFloat = 8
         let previewSide = CGFloat(gridPixels) * magnification
         let cardPadding: CGFloat = 8
-        let footerHeight: CGFloat = 44
+        let footerHeight: CGFloat = 26
         let cardWidth = previewSide + cardPadding * 2
         let cardHeight = cardPadding + previewSide + footerHeight + cardPadding
         let edgeMargin: CGFloat = 14
@@ -640,31 +661,40 @@ private final class CaptureOverlayView: NSView {
         context.strokePath()
         context.restoreGState()
 
-        let footerTop = previewRect.maxY + 7
+        let dividerY = previewRect.maxY + 5.5
+        context.saveGState()
+        context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.10))
+        context.setLineWidth(0.75)
+        context.move(to: CGPoint(x: previewRect.minX + 2, y: dividerY))
+        context.addLine(to: CGPoint(x: previewRect.maxX - 2, y: dividerY))
+        context.strokePath()
+        context.restoreGState()
+
+        let footerTop = previewRect.maxY + 10
         let sampledColor = sampleColorAtCursor() ?? .inkBlack
 
         if let copiedMessage = copiedHexMessage {
-            let dotRect = CGRect(x: previewRect.minX + 2, y: footerTop + 3, width: 10, height: 10)
+            let dotRect = CGRect(x: previewRect.minX + 2, y: footerTop + 2.5, width: 9, height: 9)
             context.saveGState()
             context.setFillColor(RGBAColor.emeraldGreen.cgColor)
             context.fillEllipse(in: dotRect)
             context.restoreGState()
 
             let copiedAttrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.monospacedSystemFont(ofSize: 11.5, weight: .bold),
+                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .bold),
                 .foregroundColor: NSColor(
-                    srgbRed: 0.38,
-                    green: 0.92,
-                    blue: 0.55,
+                    srgbRed: 0.36,
+                    green: 0.88,
+                    blue: 0.56,
                     alpha: 1.0
                 )
             ]
             (copiedMessage as NSString).draw(
-                at: CGPoint(x: dotRect.maxX + 6, y: footerTop),
+                at: CGPoint(x: dotRect.maxX + 6, y: footerTop - 0.5),
                 withAttributes: copiedAttrs
             )
         } else {
-            let swatchRect = CGRect(x: previewRect.minX + 1, y: footerTop + 2, width: 12, height: 12)
+            let swatchRect = CGRect(x: previewRect.minX + 1, y: footerTop + 1.5, width: 11, height: 11)
             context.saveGState()
             context.setFillColor(sampledColor.cgColor)
             context.fillEllipse(in: swatchRect)
@@ -674,39 +704,118 @@ private final class CaptureOverlayView: NSView {
             context.restoreGState()
 
             let hexAttrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.monospacedSystemFont(ofSize: 11.5, weight: .semibold),
+                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .semibold),
                 .foregroundColor: NSColor.white
             ]
             (sampledColor.hexString as NSString).draw(
-                at: CGPoint(x: swatchRect.maxX + 6, y: footerTop),
+                at: CGPoint(x: swatchRect.maxX + 6, y: footerTop - 0.5),
                 withAttributes: hexAttrs
             )
 
             let coordText = "\(Int(cursor.x.rounded())), \(Int(cursor.y.rounded()))" as NSString
             let coordAttrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .regular),
+                .font: NSFont.monospacedDigitSystemFont(ofSize: 9.5, weight: .regular),
                 .foregroundColor: NSColor.white.withAlphaComponent(0.55)
             ]
             let coordSize = coordText.size(withAttributes: coordAttrs)
             coordText.draw(
-                at: CGPoint(x: previewRect.maxX - coordSize.width, y: footerTop + 1.5),
+                at: CGPoint(x: previewRect.maxX - coordSize.width, y: footerTop + 1.0),
                 withAttributes: coordAttrs
             )
         }
+    }
 
-        let hintText = "C hex · Space · Esc" as NSString
-        let hintAttrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 9.5, weight: .medium),
-            .foregroundColor: NSColor.white.withAlphaComponent(0.52)
+    private func drawShortcutHintBar(into context: CGContext) {
+        let hints: [(key: String, label: String)]
+        switch state.phase {
+        case .idle:
+            hints = [
+                ("Drag", "Area"),
+                ("Space", "Window"),
+                ("C", "Copy hex"),
+                ("Esc", "Cancel")
+            ]
+        case .selecting, .repositioning:
+            hints = [
+                ("Space", "Move"),
+                ("Shift", "Square"),
+                ("Esc", "Cancel")
+            ]
+        case .windowHover:
+            hints = [
+                ("Click", "Capture window"),
+                ("Space", "Area mode"),
+                ("Esc", "Cancel")
+            ]
+        }
+
+        let keyAttrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedSystemFont(ofSize: 10, weight: .semibold),
+            .foregroundColor: NSColor.white.withAlphaComponent(0.95)
         ]
-        let hintSize = hintText.size(withAttributes: hintAttrs)
-        hintText.draw(
-            at: CGPoint(
-                x: previewRect.midX - hintSize.width * 0.5,
-                y: footerTop + 21
-            ),
-            withAttributes: hintAttrs
-        )
+        let labelAttrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 11, weight: .medium),
+            .foregroundColor: NSColor.white.withAlphaComponent(0.76)
+        ]
+
+        let keyPadX: CGFloat = 6
+        let keyPadY: CGFloat = 2.5
+        let keyLabelGap: CGFloat = 5
+        let itemGap: CGFloat = 14
+        let barPadX: CGFloat = 12
+        let barHeight: CGFloat = 32
+
+        let measuredItems = hints.map { item -> (key: NSString, keySize: CGSize, label: NSString, labelSize: CGSize, totalW: CGFloat) in
+            let k = item.key as NSString
+            let l = item.label as NSString
+            let ks = k.size(withAttributes: keyAttrs)
+            let ls = l.size(withAttributes: labelAttrs)
+            let total = ks.width + keyPadX * 2 + keyLabelGap + ls.width
+            return (k, ks, l, ls, total)
+        }
+
+        let contentWidth = measuredItems.reduce(CGFloat(0)) { $0 + $1.totalW }
+            + CGFloat(max(0, measuredItems.count - 1)) * itemGap
+        let barWidth = contentWidth + barPadX * 2
+        let barX = ((bounds.width - barWidth) * 0.5).rounded()
+        let barY = (bounds.maxY - barHeight - 28).rounded()
+        let barRect = CGRect(x: barX, y: barY, width: barWidth, height: barHeight)
+
+        drawFrostedPill(in: barRect, cornerRadius: barHeight * 0.5, into: context)
+
+        var cursorX = barRect.minX + barPadX
+        for item in measuredItems {
+            let capH = item.keySize.height + keyPadY * 2
+            let capW = item.keySize.width + keyPadX * 2
+            let capRect = CGRect(
+                x: cursorX.rounded(),
+                y: (barRect.midY - capH * 0.5).rounded(),
+                width: capW.rounded(),
+                height: capH.rounded()
+            )
+            let capPath = CGPath(roundedRect: capRect, cornerWidth: 5, cornerHeight: 5, transform: nil)
+            context.saveGState()
+            context.addPath(capPath)
+            context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.14))
+            context.fillPath()
+            context.addPath(capPath)
+            context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.22))
+            context.setLineWidth(0.75)
+            context.strokePath()
+            context.restoreGState()
+
+            item.key.draw(
+                at: CGPoint(x: capRect.minX + keyPadX, y: capRect.minY + keyPadY),
+                withAttributes: keyAttrs
+            )
+
+            cursorX = capRect.maxX + keyLabelGap
+            item.label.draw(
+                at: CGPoint(x: cursorX, y: barRect.midY - item.labelSize.height * 0.5),
+                withAttributes: labelAttrs
+            )
+            cursorX += item.labelSize.width + itemGap
+        }
     }
 
     private func drawZoomedPixels(

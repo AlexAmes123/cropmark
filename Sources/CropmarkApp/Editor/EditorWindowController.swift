@@ -43,8 +43,13 @@ public final class EditorWindowController: NSWindowController, NSWindowDelegate 
             backing: .buffered,
             defer: false
         )
-        window.title = "Cropmark — \(sourceName)"
-        window.titlebarAppearsTransparent = false
+        window.title = sourceName
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.toolbarStyle = .unifiedCompact
+        let unifiedToolbar = NSToolbar(identifier: "CropmarkUnifiedToolbar")
+        unifiedToolbar.showsBaselineSeparator = false
+        window.toolbar = unifiedToolbar
         window.minSize = NSSize(width: 920, height: 620)
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
@@ -255,6 +260,7 @@ private struct EditorRootView: View {
     let onExport: () -> Void
     let onPin: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
     @State private var currentViewportSize: CGSize = CGSize(width: 900, height: 600)
 
     var body: some View {
@@ -273,11 +279,22 @@ private struct EditorRootView: View {
                         onViewportSizeChange(size)
                     }
 
+                    // Bottom-left floating zoom HUD
+                    VStack {
+                        Spacer()
+                        HStack {
+                            floatingZoomHUD
+                                .padding(.leading, 14)
+                                .padding(.bottom, 14)
+                            Spacer()
+                        }
+                    }
+
                     if store.state.activeTool == .crop {
                         VStack {
                             Spacer()
                             cropActionBar
-                                .padding(.bottom, 20)
+                                .padding(.bottom, 18)
                         }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
@@ -287,28 +304,28 @@ private struct EditorRootView: View {
                             Spacer()
                             HStack(spacing: 8) {
                                 Image(systemName: toast.symbol)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(Color.accentColor)
-                                Text(toast.message)
                                     .font(.system(size: 12.5, weight: .semibold))
+                                    .foregroundStyle(StudioTheme.brandAccent)
+                                Text(toast.message)
+                                    .font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(.primary)
                             }
                             .padding(.horizontal, 14)
-                            .padding(.vertical, 9)
+                            .padding(.vertical, 8.5)
                             .background(.ultraThinMaterial, in: Capsule(style: .continuous))
                             .overlay(
                                 Capsule(style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                                    .strokeBorder(StudioTheme.subtleBorder(for: colorScheme), lineWidth: 0.75)
                             )
-                            .shadow(color: .black.opacity(0.24), radius: 14, y: 6)
-                            .padding(.bottom, store.state.activeTool == .crop ? 72 : 20)
+                            .shadow(color: .black.opacity(colorScheme == .dark ? 0.42 : 0.16), radius: 16, y: 6)
+                            .padding(.bottom, store.state.activeTool == .crop ? 70 : 18)
                         }
                         .allowsHitTesting(false)
                         .transition(.opacity.combined(with: .scale(scale: 0.94)))
                     }
                 }
-                .animation(.easeOut(duration: 0.16), value: store.toastMessage?.id)
-                .animation(.easeOut(duration: 0.16), value: store.state.activeTool == .crop)
+                .animation(.spring(response: 0.24, dampingFraction: 0.86), value: store.toastMessage?.id)
+                .animation(.spring(response: 0.26, dampingFraction: 0.88), value: store.state.activeTool == .crop)
 
                 if store.isInspectorVisible {
                     InspectorPanelView(store: store)
@@ -316,65 +333,155 @@ private struct EditorRootView: View {
                 }
             }
         }
+        .ignoresSafeArea(.container, edges: .top)
     }
 
-    private var cropActionBar: some View {
-        HStack(spacing: 8) {
-            Button {
-                store.send(.resetCrop)
-            } label: {
-                Text("Reset")
-                    .font(.system(size: 12, weight: .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+    private var floatingZoomHUD: some View {
+        HStack(spacing: 1) {
+            StudioIconButton(
+                symbol: "minus",
+                helpText: "Zoom Out (⌘-)",
+                size: 24,
+                iconSize: 10
+            ) {
+                store.zoomOut(viewportSize: currentViewportSize)
             }
-            .buttonStyle(.plain)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(Color.primary.opacity(0.08))
-            )
 
             Button {
-                store.send(.cancelCrop)
-            } label: {
-                Text("Cancel (Esc)")
-                    .font(.system(size: 12, weight: .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-            }
-            .buttonStyle(.plain)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(Color.primary.opacity(0.08))
-            )
-
-            Button {
-                store.send(.applyCrop)
                 store.zoomToFit(viewportSize: currentViewportSize)
             } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
-                    Text("Apply Crop (↵)")
-                        .font(.system(size: 12, weight: .semibold))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(Color.accentColor)
-                )
+                Text("\(store.zoomPercentage)%")
+                    .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary.opacity(0.9))
+                    .frame(minWidth: 40, minHeight: 24)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .help("Zoom to Fit (⌘0)")
+
+            StudioIconButton(
+                symbol: "plus",
+                helpText: "Zoom In (⌘+)",
+                size: 24,
+                iconSize: 10
+            ) {
+                store.zoomIn(viewportSize: currentViewportSize)
+            }
+
+            Rectangle()
+                .fill(StudioTheme.hairline(for: colorScheme))
+                .frame(width: 1, height: 14)
+                .padding(.horizontal, 2)
+
+            Button {
+                store.zoomToActualSize(viewportSize: currentViewportSize)
+            } label: {
+                Text("1:1")
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+                    .frame(height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Actual Size (⌘1)")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 3)
         .background(.ultraThinMaterial, in: Capsule(style: .continuous))
         .overlay(
             Capsule(style: .continuous)
-                .strokeBorder(Color.white.opacity(0.20), lineWidth: 1)
+                .strokeBorder(StudioTheme.subtleBorder(for: colorScheme), lineWidth: 0.75)
         )
-        .shadow(color: .black.opacity(0.28), radius: 16, y: 6)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.34 : 0.12), radius: 12, y: 4)
+    }
+
+    private var cropActionBar: some View {
+        CropActionBarView(
+            onReset: { store.send(.resetCrop) },
+            onCancel: { store.send(.cancelCrop) },
+            onApply: {
+                store.send(.applyCrop)
+                store.zoomToFit(viewportSize: currentViewportSize)
+            }
+        )
+    }
+}
+
+private struct CropActionBarView: View {
+    let onReset: () -> Void
+    let onCancel: () -> Void
+    let onApply: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var hoverReset = false
+    @State private var hoverCancel = false
+    @State private var hoverApply = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button(action: onReset) {
+                Text("Reset")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(.primary.opacity(0.88))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(hoverReset ? Color.primary.opacity(0.11) : Color.primary.opacity(0.06))
+                    )
+            }
+            .buttonStyle(.plain)
+            .onHover { hovering in withAnimation(.easeOut(duration: 0.12)) { hoverReset = hovering } }
+
+            Button(action: onCancel) {
+                HStack(spacing: 5) {
+                    Text("Cancel")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(.primary.opacity(0.88))
+                    KeycapBadge("Esc")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(hoverCancel ? Color.primary.opacity(0.11) : Color.primary.opacity(0.06))
+                )
+            }
+            .buttonStyle(.plain)
+            .onHover { hovering in withAnimation(.easeOut(duration: 0.12)) { hoverCancel = hovering } }
+
+            Button(action: onApply) {
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10.5, weight: .bold))
+                    Text("Apply Crop")
+                        .font(.system(size: 11.5, weight: .semibold))
+                    KeycapBadge("↵", inverted: true)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5.5)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(hoverApply ? StudioTheme.brandAccentHover : StudioTheme.brandAccent)
+                )
+                .overlay(
+                    Capsule(style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.5)
+                )
+            }
+            .buttonStyle(.plain)
+            .onHover { hovering in withAnimation(.easeOut(duration: 0.12)) { hoverApply = hovering } }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: Capsule(style: .continuous))
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(StudioTheme.subtleBorder(for: colorScheme), lineWidth: 0.75)
+        )
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.44 : 0.18), radius: 18, y: 6)
     }
 }

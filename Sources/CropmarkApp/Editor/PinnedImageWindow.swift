@@ -144,10 +144,10 @@ private final class PinnedImageContentView: NSView {
     private let onCopy: @MainActor () -> Void
     private let onClose: @MainActor () -> Void
 
-    private let controlsPill: NSView
-    private let opacityPill: NSView
+    private let controlsPill: NSVisualEffectView
+    private let opacityPill: NSVisualEffectView
     private let opacityLabel: NSTextField
-    private let copyButton: NSButton
+    private let copyButton: PinnedPillButton
     private let imageLayer = CALayer()
 
     private var trackingAreaRef: NSTrackingArea?
@@ -169,10 +169,10 @@ private final class PinnedImageContentView: NSView {
         self.onCopy = onCopy
         self.onClose = onClose
 
-        self.controlsPill = NSView()
-        self.opacityPill = NSView()
+        self.controlsPill = NSVisualEffectView()
+        self.opacityPill = NSVisualEffectView()
         self.opacityLabel = NSTextField(labelWithString: "100%")
-        self.copyButton = NSButton(frame: .zero)
+        self.copyButton = PinnedPillButton(frame: .zero)
 
         super.init(frame: frame)
 
@@ -214,11 +214,15 @@ private final class PinnedImageContentView: NSView {
     }
 
     private func configureControlsPill() {
+        controlsPill.material = .hudWindow
+        controlsPill.blendingMode = .behindWindow
+        controlsPill.state = .active
+        controlsPill.appearance = NSAppearance(named: .darkAqua)
         controlsPill.wantsLayer = true
         controlsPill.layer?.cornerRadius = 14
-        controlsPill.layer?.backgroundColor = NSColor(srgbRed: 0.08, green: 0.09, blue: 0.12, alpha: 0.84).cgColor
-        controlsPill.layer?.borderWidth = 1
-        controlsPill.layer?.borderColor = NSColor.white.withAlphaComponent(0.16).cgColor
+        controlsPill.layer?.masksToBounds = true
+        controlsPill.layer?.borderWidth = 0.75
+        controlsPill.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
         controlsPill.alphaValue = 0
         controlsPill.translatesAutoresizingMaskIntoConstraints = false
 
@@ -226,7 +230,10 @@ private final class PinnedImageContentView: NSView {
         configurePillButton(copyButton, title: "Copy", symbolName: "doc.on.doc", action: #selector(copyTapped))
         let closeButton = makeIconButton(symbolName: "xmark", accessibility: "Close", action: #selector(closeTapped))
 
-        let stack = NSStackView(views: [editButton, copyButton, closeButton])
+        let sep1 = makePillSeparator()
+        let sep2 = makePillSeparator()
+
+        let stack = NSStackView(views: [editButton, sep1, copyButton, sep2, closeButton])
         stack.orientation = .horizontal
         stack.alignment = .centerY
         stack.spacing = 4
@@ -239,18 +246,34 @@ private final class PinnedImageContentView: NSView {
             controlsPill.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
             controlsPill.heightAnchor.constraint(equalToConstant: 28),
 
-            stack.leadingAnchor.constraint(equalTo: controlsPill.leadingAnchor, constant: 8),
+            stack.leadingAnchor.constraint(equalTo: controlsPill.leadingAnchor, constant: 6),
             stack.trailingAnchor.constraint(equalTo: controlsPill.trailingAnchor, constant: -6),
             stack.centerYAnchor.constraint(equalTo: controlsPill.centerYAnchor)
         ])
     }
 
+    private func makePillSeparator() -> NSView {
+        let sep = NSView()
+        sep.wantsLayer = true
+        sep.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.16).cgColor
+        sep.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            sep.widthAnchor.constraint(equalToConstant: 1),
+            sep.heightAnchor.constraint(equalToConstant: 12)
+        ])
+        return sep
+    }
+
     private func configureOpacityPill() {
+        opacityPill.material = .hudWindow
+        opacityPill.blendingMode = .behindWindow
+        opacityPill.state = .active
+        opacityPill.appearance = NSAppearance(named: .darkAqua)
         opacityPill.wantsLayer = true
         opacityPill.layer?.cornerRadius = 11
-        opacityPill.layer?.backgroundColor = NSColor(srgbRed: 0.08, green: 0.09, blue: 0.12, alpha: 0.86).cgColor
-        opacityPill.layer?.borderWidth = 1
-        opacityPill.layer?.borderColor = NSColor.white.withAlphaComponent(0.16).cgColor
+        opacityPill.layer?.masksToBounds = true
+        opacityPill.layer?.borderWidth = 0.75
+        opacityPill.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
         opacityPill.alphaValue = 0
         opacityPill.translatesAutoresizingMaskIntoConstraints = false
 
@@ -271,13 +294,13 @@ private final class PinnedImageContentView: NSView {
         ])
     }
 
-    private func makePillButton(title: String, symbolName: String, action: Selector) -> NSButton {
-        let button = NSButton(frame: .zero)
+    private func makePillButton(title: String, symbolName: String, action: Selector) -> PinnedPillButton {
+        let button = PinnedPillButton(frame: .zero)
         configurePillButton(button, title: title, symbolName: symbolName, action: action)
         return button
     }
 
-    private func configurePillButton(_ button: NSButton, title: String, symbolName: String, action: Selector) {
+    private func configurePillButton(_ button: PinnedPillButton, title: String, symbolName: String, action: Selector) {
         button.isBordered = false
         button.target = self
         button.action = action
@@ -297,14 +320,14 @@ private final class PinnedImageContentView: NSView {
         )
     }
 
-    private func makeIconButton(symbolName: String, accessibility: String, action: Selector) -> NSButton {
-        let button = NSButton(frame: .zero)
+    private func makeIconButton(symbolName: String, accessibility: String, action: Selector) -> PinnedPillButton {
+        let button = PinnedPillButton(frame: .zero)
         button.isBordered = false
         button.target = self
         button.action = action
-        button.contentTintColor = NSColor.white.withAlphaComponent(0.85)
+        button.contentTintColor = NSColor.white.withAlphaComponent(0.88)
         if let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: accessibility) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 10.5, weight: .semibold)
+            let cfg = NSImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
             button.image = symbol.withSymbolConfiguration(cfg)
         }
         button.toolTip = accessibility
@@ -416,5 +439,55 @@ private final class PinnedImageContentView: NSView {
 
     @objc private func closeTapped() {
         onClose()
+    }
+}
+
+@MainActor
+private final class PinnedPillButton: NSButton {
+    private var trackingAreaRef: NSTrackingArea?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.cornerRadius = 9
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        let base = super.intrinsicContentSize
+        return NSSize(width: max(22, base.width + 8), height: max(20, base.height + 4))
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = trackingAreaRef {
+            removeTrackingArea(existing)
+        }
+        let area = NSTrackingArea(
+            rect: bounds,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        trackingAreaRef = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.1)
+        layer?.backgroundColor = NSColor.white.withAlphaComponent(0.14).cgColor
+        CATransaction.commit()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(0.12)
+        layer?.backgroundColor = NSColor.clear.cgColor
+        CATransaction.commit()
     }
 }

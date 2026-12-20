@@ -257,7 +257,7 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         } else {
             button.title = "Cropmark"
         }
-        button.toolTip = "Cropmark — Screenshot & Annotation Studio"
+        button.toolTip = "Cropmark Studio"
     }
 
     private func setStatusCountdownBadge(_ secondsRemaining: Int?) {
@@ -319,7 +319,7 @@ public final class CropmarkAppDelegate: NSObject, NSApplicationDelegate, NSMenuD
         ))
         menu.addItem(makeMenuItem(
             title: "Open Sample Canvas",
-            symbol: "sparkles",
+            symbol: "photo.artframe",
             action: #selector(menuOpenSampleCanvas)
         ))
 

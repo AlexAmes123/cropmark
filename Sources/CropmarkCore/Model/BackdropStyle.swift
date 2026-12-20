@@ -42,53 +42,53 @@ public enum BackdropPreset: String, CaseIterable, Sendable, Equatable, Hashable,
         case .sonomaSunset:
             return .meshStyle(
                 stops: [
-                    RGBAColor(red: 0.996, green: 0.451, blue: 0.388),
-                    RGBAColor(red: 0.965, green: 0.298, blue: 0.569),
-                    RGBAColor(red: 0.486, green: 0.302, blue: 0.914)
+                    RGBAColor(red: 0.922, green: 0.424, blue: 0.353),
+                    RGBAColor(red: 0.761, green: 0.286, blue: 0.471),
+                    RGBAColor(red: 0.267, green: 0.212, blue: 0.486)
                 ],
                 angleDegrees: 135
             )
         case .oceanDepth:
             return .linearGradient(
-                start: RGBAColor(red: 0.059, green: 0.388, blue: 0.722),
-                end: RGBAColor(red: 0.039, green: 0.145, blue: 0.349),
+                start: RGBAColor(red: 0.094, green: 0.314, blue: 0.522),
+                end: RGBAColor(red: 0.043, green: 0.106, blue: 0.220),
                 angleDegrees: 145
             )
         case .mintFrost:
             return .linearGradient(
-                start: RGBAColor(red: 0.525, green: 0.937, blue: 0.808),
-                end: RGBAColor(red: 0.220, green: 0.714, blue: 0.788),
+                start: RGBAColor(red: 0.588, green: 0.847, blue: 0.780),
+                end: RGBAColor(red: 0.247, green: 0.569, blue: 0.635),
                 angleDegrees: 130
             )
         case .graphiteStudio:
             return .linearGradient(
-                start: RGBAColor(red: 0.227, green: 0.239, blue: 0.275),
-                end: RGBAColor(red: 0.114, green: 0.122, blue: 0.149),
+                start: RGBAColor(red: 0.204, green: 0.212, blue: 0.235),
+                end: RGBAColor(red: 0.098, green: 0.102, blue: 0.118),
                 angleDegrees: 155
             )
         case .amberGlow:
             return .meshStyle(
                 stops: [
-                    RGBAColor(red: 1.0, green: 0.788, blue: 0.357),
-                    RGBAColor(red: 0.976, green: 0.478, blue: 0.220),
-                    RGBAColor(red: 0.824, green: 0.243, blue: 0.329)
+                    RGBAColor(red: 0.941, green: 0.718, blue: 0.365),
+                    RGBAColor(red: 0.843, green: 0.412, blue: 0.227),
+                    RGBAColor(red: 0.529, green: 0.188, blue: 0.251)
                 ],
                 angleDegrees: 135
             )
         case .roseQuartz:
             return .linearGradient(
-                start: RGBAColor(red: 0.980, green: 0.808, blue: 0.875),
-                end: RGBAColor(red: 0.820, green: 0.761, blue: 0.961),
+                start: RGBAColor(red: 0.945, green: 0.847, blue: 0.863),
+                end: RGBAColor(red: 0.824, green: 0.800, blue: 0.898),
                 angleDegrees: 135
             )
         case .paperMinimal:
-            return .solid(RGBAColor(red: 0.949, green: 0.953, blue: 0.965))
+            return .solid(RGBAColor(red: 0.945, green: 0.941, blue: 0.925))
         case .midnightMesh:
             return .meshStyle(
                 stops: [
-                    RGBAColor(red: 0.075, green: 0.094, blue: 0.200),
-                    RGBAColor(red: 0.184, green: 0.149, blue: 0.431),
-                    RGBAColor(red: 0.055, green: 0.345, blue: 0.490)
+                    RGBAColor(red: 0.067, green: 0.078, blue: 0.137),
+                    RGBAColor(red: 0.137, green: 0.165, blue: 0.318),
+                    RGBAColor(red: 0.071, green: 0.275, blue: 0.369)
                 ],
                 angleDegrees: 125
             )

@@ -22,7 +22,7 @@ public enum SampleStudioFactory {
             sourceImage: source,
             backingScale: 2.0,
             document: doc,
-            sourceName: "Sample Canvas — Deploy Dashboard"
+            sourceName: "Deploy Studio"
         )
     }
 
@@ -76,16 +76,16 @@ public enum SampleStudioFactory {
     ) -> CanvasDocument {
         var backdrop = BackdropStyle.preset(preset)
         backdrop.padding = 76
-        backdrop.cornerRadius = 20
-        backdrop.shadowRadius = 42
-        backdrop.shadowOpacity = 0.42
-        backdrop.insetPadding = 10
-        backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.14)
+        backdrop.cornerRadius = 18
+        backdrop.shadowRadius = 46
+        backdrop.shadowOpacity = 0.46
+        backdrop.insetPadding = 8
+        backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.11)
 
         let annotations: [Annotation] = [
             Annotation(
                 kind: .redact(
-                    rect: ImageRect(x: 634, y: 698, width: 462, height: 48),
+                    rect: ImageRect(x: 632, y: 698, width: 468, height: 48),
                     mode: .pixelate(scale: 16)
                 ),
                 style: AnnotationStyle(strokeColor: .inkBlack, cornerRadius: 8, hasShadow: false)
@@ -99,7 +99,7 @@ public enum SampleStudioFactory {
                     strokeColor: .sunnyYellow,
                     strokeWidth: 34,
                     hasShadow: false,
-                    opacity: 0.42
+                    opacity: 0.36
                 )
             ),
             Annotation(
@@ -107,41 +107,41 @@ public enum SampleStudioFactory {
                 style: AnnotationStyle(
                     strokeColor: .coralRed,
                     fillColor: nil,
-                    strokeWidth: 5,
+                    strokeWidth: 4.5,
                     cornerRadius: 16,
                     hasShadow: true
                 )
             ),
             Annotation(
                 kind: .arrow(
-                    start: ImagePoint(x: 1188, y: 774),
-                    end: ImagePoint(x: 1104, y: 724),
-                    curvature: -26
+                    start: ImagePoint(x: 1188, y: 778),
+                    end: ImagePoint(x: 1106, y: 724),
+                    curvature: -24
                 ),
                 style: AnnotationStyle(
                     strokeColor: .coralRed,
-                    strokeWidth: 6.5,
+                    strokeWidth: 6,
                     hasShadow: true
                 )
             ),
             Annotation(
                 kind: .stepBadge(center: ImagePoint(x: 382, y: 170), number: 1),
-                style: AnnotationStyle(strokeColor: .coralRed, fontSize: 28, hasShadow: true)
+                style: AnnotationStyle(strokeColor: .coralRed, fontSize: 26, hasShadow: true)
             ),
             Annotation(
-                kind: .stepBadge(center: ImagePoint(x: 1204, y: 782), number: 2),
-                style: AnnotationStyle(strokeColor: .skyBlue, fontSize: 26, hasShadow: true)
+                kind: .stepBadge(center: ImagePoint(x: 1206, y: 786), number: 2),
+                style: AnnotationStyle(strokeColor: .skyBlue, fontSize: 25, hasShadow: true)
             ),
             Annotation(
                 kind: .text(
-                    origin: ImagePoint(x: 1034, y: 644),
+                    origin: ImagePoint(x: 1030, y: 642),
                     text: "Secret token redacted",
                     maxWidth: 320,
                     backgroundPill: true
                 ),
                 style: AnnotationStyle(
                     strokeColor: .skyBlue,
-                    fontSize: 22,
+                    fontSize: 20,
                     cornerRadius: 10,
                     hasShadow: true
                 )
@@ -163,38 +163,38 @@ public enum SampleStudioFactory {
         height: CGFloat
     ) -> CanvasDocument {
         var backdrop = BackdropStyle.preset(.sonomaSunset)
-        backdrop.padding = 72
-        backdrop.cornerRadius = 20
-        backdrop.shadowRadius = 40
-        backdrop.shadowOpacity = 0.38
-        backdrop.insetPadding = 12
-        backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.22)
+        backdrop.padding = 74
+        backdrop.cornerRadius = 18
+        backdrop.shadowRadius = 44
+        backdrop.shadowOpacity = 0.40
+        backdrop.insetPadding = 9
+        backdrop.insetColor = RGBAColor.pureWhite.withAlpha(0.18)
 
         let annotations: [Annotation] = [
             Annotation(
                 kind: .redact(
-                    rect: ImageRect(x: 634, y: 698, width: 462, height: 48),
+                    rect: ImageRect(x: 632, y: 698, width: 468, height: 48),
                     mode: .blur(radius: 14)
                 ),
                 style: AnnotationStyle(strokeColor: .inkBlack, cornerRadius: 8, hasShadow: false)
             ),
             Annotation(
-                kind: .ellipse(rect: ImageRect(x: 1168, y: 84, width: 222, height: 74)),
+                kind: .ellipse(rect: ImageRect(x: 1172, y: 84, width: 214, height: 74)),
                 style: AnnotationStyle(
                     strokeColor: .emeraldGreen,
-                    strokeWidth: 5,
+                    strokeWidth: 4.5,
                     hasShadow: true
                 )
             ),
             Annotation(
                 kind: .arrow(
-                    start: ImagePoint(x: 1030, y: 230),
-                    end: ImagePoint(x: 1216, y: 158),
-                    curvature: 36
+                    start: ImagePoint(x: 1076, y: 204),
+                    end: ImagePoint(x: 1178, y: 128),
+                    curvature: 22
                 ),
                 style: AnnotationStyle(
                     strokeColor: .amberOrange,
-                    strokeWidth: 7,
+                    strokeWidth: 6.5,
                     hasShadow: true
                 )
             ),
@@ -207,36 +207,36 @@ public enum SampleStudioFactory {
                     strokeColor: .sunnyYellow,
                     strokeWidth: 32,
                     hasShadow: false,
-                    opacity: 0.45
+                    opacity: 0.38
                 )
             ),
             Annotation(
                 kind: .pen(points: [
-                    ImagePoint(x: 746, y: 222),
-                    ImagePoint(x: 828, y: 217),
-                    ImagePoint(x: 924, y: 224),
-                    ImagePoint(x: 1018, y: 216)
+                    ImagePoint(x: 382, y: 149),
+                    ImagePoint(x: 472, y: 146),
+                    ImagePoint(x: 562, y: 150),
+                    ImagePoint(x: 648, y: 145)
                 ]),
                 style: AnnotationStyle(
                     strokeColor: .royalViolet,
-                    strokeWidth: 6,
+                    strokeWidth: 4.5,
                     hasShadow: false
                 )
             ),
             Annotation(
-                kind: .stepBadge(center: ImagePoint(x: 1018, y: 242), number: 1),
-                style: AnnotationStyle(strokeColor: .amberOrange, fontSize: 26, hasShadow: true)
+                kind: .stepBadge(center: ImagePoint(x: 1054, y: 206), number: 1),
+                style: AnnotationStyle(strokeColor: .amberOrange, fontSize: 24, hasShadow: true)
             ),
             Annotation(
                 kind: .text(
-                    origin: ImagePoint(x: 414, y: 768),
-                    text: "Gaussian Blur + Pixelate Redaction",
-                    maxWidth: 520,
+                    origin: ImagePoint(x: 996, y: 766),
+                    text: "Gaussian blur + pixelate",
+                    maxWidth: 380,
                     backgroundPill: true
                 ),
                 style: AnnotationStyle(
                     strokeColor: .inkBlack,
-                    fontSize: 24,
+                    fontSize: 20,
                     cornerRadius: 10,
                     hasShadow: true
                 )
@@ -277,33 +277,33 @@ public enum SampleStudioFactory {
         ctx.translateBy(x: 0, y: h)
         ctx.scaleBy(x: 1, y: -1)
 
-        ctx.setFillColor(CGColor(red: 0.086, green: 0.094, blue: 0.118, alpha: 1.0))
+        ctx.setFillColor(CGColor(red: 0.059, green: 0.063, blue: 0.075, alpha: 1.0))
         ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
         let sidebarW: CGFloat = 330
-        ctx.setFillColor(CGColor(red: 0.067, green: 0.075, blue: 0.098, alpha: 1.0))
+        ctx.setFillColor(CGColor(red: 0.047, green: 0.051, blue: 0.063, alpha: 1.0))
         ctx.fill(CGRect(x: 0, y: 0, width: sidebarW, height: h))
 
-        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.07))
-        ctx.fill(CGRect(x: sidebarW, y: 0, width: 1.5, height: h))
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.065))
+        ctx.fill(CGRect(x: sidebarW, y: 0, width: 1.0, height: h))
 
         let titleBarH: CGFloat = 76
-        ctx.setFillColor(CGColor(red: 0.106, green: 0.114, blue: 0.145, alpha: 1.0))
-        ctx.fill(CGRect(x: sidebarW + 1.5, y: 0, width: w - sidebarW - 1.5, height: titleBarH))
-        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.07))
-        ctx.fill(CGRect(x: 0, y: titleBarH, width: w, height: 1.5))
+        ctx.setFillColor(CGColor(red: 0.071, green: 0.075, blue: 0.090, alpha: 1.0))
+        ctx.fill(CGRect(x: sidebarW + 1.0, y: 0, width: w - sidebarW - 1.0, height: titleBarH))
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.065))
+        ctx.fill(CGRect(x: 0, y: titleBarH, width: w, height: 1.0))
 
         let trafficColors: [CGColor] = [
-            CGColor(red: 1.0, green: 0.373, blue: 0.337, alpha: 1.0),
-            CGColor(red: 1.0, green: 0.741, blue: 0.180, alpha: 1.0),
-            CGColor(red: 0.153, green: 0.788, blue: 0.247, alpha: 1.0)
+            CGColor(red: 0.96, green: 0.37, blue: 0.34, alpha: 0.95),
+            CGColor(red: 0.96, green: 0.72, blue: 0.22, alpha: 0.95),
+            CGColor(red: 0.24, green: 0.77, blue: 0.35, alpha: 0.95)
         ]
         for (i, color) in trafficColors.enumerated() {
             ctx.setFillColor(color)
-            ctx.fillEllipse(in: CGRect(x: 28 + CGFloat(i) * 32, y: 29, width: 18, height: 18))
+            ctx.fillEllipse(in: CGRect(x: 28 + CGFloat(i) * 28, y: 30, width: 16, height: 16))
         }
 
-        drawText("Deploy Studio", at: CGPoint(x: 138, y: 26), fontSize: 22, weight: .bold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
+        drawText("Deploy Studio", at: CGPoint(x: 128, y: 26), fontSize: 21, weight: .bold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
 
         let navItems: [(String, Bool)] = [
             ("Overview", true),
@@ -314,71 +314,79 @@ public enum SampleStudioFactory {
             ("Audit Logs", false)
         ]
         for (index, item) in navItems.enumerated() {
-            let y = 112 + CGFloat(index) * 60
+            let y = 112 + CGFloat(index) * 56
             if item.1 {
                 fillRoundedRect(
-                    CGRect(x: 20, y: y - 8, width: sidebarW - 40, height: 48),
-                    radius: 12,
-                    color: CGColor(red: 0.18, green: 0.42, blue: 0.98, alpha: 0.22),
+                    CGRect(x: 20, y: y - 7, width: sidebarW - 40, height: 46),
+                    radius: 10,
+                    color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.075),
                     into: ctx
                 )
                 strokeRoundedRect(
-                    CGRect(x: 20, y: y - 8, width: sidebarW - 40, height: 48),
-                    radius: 12,
-                    color: CGColor(red: 0.32, green: 0.58, blue: 1.0, alpha: 0.38),
-                    lineWidth: 1.5,
+                    CGRect(x: 20, y: y - 7, width: sidebarW - 40, height: 46),
+                    radius: 10,
+                    color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.10),
+                    lineWidth: 1.0,
+                    into: ctx
+                )
+                fillRoundedRect(
+                    CGRect(x: 26, y: y + 6, width: 3.5, height: 20),
+                    radius: 2,
+                    color: RGBAColor.coralRed.cgColor,
                     into: ctx
                 )
             }
-            let dotColor = item.1
-                ? CGColor(red: 0.35, green: 0.65, blue: 1.0, alpha: 1.0)
-                : CGColor(red: 1, green: 1, blue: 1, alpha: 0.28)
-            ctx.setFillColor(dotColor)
-            ctx.fillEllipse(in: CGRect(x: 42, y: y + 10, width: 10, height: 10))
             drawText(
                 item.0,
-                at: CGPoint(x: 68, y: y + 4),
-                fontSize: 20,
+                at: CGPoint(x: 44, y: y + 4),
+                fontSize: 19,
                 weight: item.1 ? .semibold : .regular,
-                color: item.1 ? .pureWhite : RGBAColor.pureWhite.withAlpha(0.62),
+                color: item.1 ? .pureWhite : RGBAColor.pureWhite.withAlpha(0.56),
                 into: ctx
             )
         }
 
         fillRoundedRect(
-            CGRect(x: 22, y: h - 104, width: sidebarW - 44, height: 74),
-            radius: 14,
-            color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.04),
+            CGRect(x: 20, y: h - 104, width: sidebarW - 40, height: 74),
+            radius: 12,
+            color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.035),
+            into: ctx
+        )
+        strokeRoundedRect(
+            CGRect(x: 20, y: h - 104, width: sidebarW - 40, height: 74),
+            radius: 12,
+            color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.07),
+            lineWidth: 1.0,
             into: ctx
         )
         ctx.setFillColor(RGBAColor.emeraldGreen.cgColor)
-        ctx.fillEllipse(in: CGRect(x: 42, y: h - 74, width: 12, height: 12))
-        drawText("us-west-2 · Healthy", at: CGPoint(x: 66, y: h - 81), fontSize: 18, weight: .semibold, color: .pureWhite, into: ctx)
-        drawText("v2.14.0 · arm64", at: CGPoint(x: 66, y: h - 56), fontSize: 15, weight: .regular, color: RGBAColor.pureWhite.withAlpha(0.5), into: ctx)
+        ctx.fillEllipse(in: CGRect(x: 38, y: h - 75, width: 10, height: 10))
+        drawText("us-west-2 · Healthy", at: CGPoint(x: 58, y: h - 82), fontSize: 17, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
+        drawText("v2.14.0 · arm64", at: CGPoint(x: 58, y: h - 56), fontSize: 14.5, weight: .regular, color: RGBAColor.pureWhite.withAlpha(0.46), into: ctx)
 
-        drawText("production / cropmark-edge", at: CGPoint(x: 382, y: 26), fontSize: 20, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.88), into: ctx)
+        drawText("production / cropmark-edge", at: CGPoint(x: 382, y: 26), fontSize: 19, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.84), into: ctx)
 
-        drawText("Release Telemetry", at: CGPoint(x: 382, y: 102), fontSize: 32, weight: .bold, color: .pureWhite, into: ctx)
+        drawText("Release Telemetry", at: CGPoint(x: 382, y: 102), fontSize: 31, weight: .bold, color: .pureWhite, into: ctx)
         fillRoundedRect(
-            CGRect(x: 1188, y: 98, width: 182, height: 48),
-            radius: 12,
-            color: RGBAColor.skyBlue.cgColor,
+            CGRect(x: 1192, y: 98, width: 178, height: 46),
+            radius: 23,
+            color: CGColor(red: 0.957, green: 0.961, blue: 0.969, alpha: 1.0),
             into: ctx
         )
-        drawText("Deploy Now", at: CGPoint(x: 1222, y: 111), fontSize: 19, weight: .bold, color: .pureWhite, into: ctx)
+        drawText("Deploy Now", at: CGPoint(x: 1226, y: 110), fontSize: 18, weight: .semibold, color: RGBAColor(red: 0.059, green: 0.067, blue: 0.082), into: ctx)
 
         let card1 = CGRect(x: 382, y: 170, width: 316, height: 186)
-        fillRoundedRect(card1, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
-        strokeRoundedRect(card1, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
-        drawText("P95 EDGE LATENCY", at: CGPoint(x: 412, y: 198), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
+        fillRoundedRect(card1, radius: 14, color: CGColor(red: 0.086, green: 0.094, blue: 0.114, alpha: 1.0), into: ctx)
+        strokeRoundedRect(card1, radius: 14, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.07), lineWidth: 1.0, into: ctx)
+        drawText("P95 EDGE LATENCY", at: CGPoint(x: 412, y: 198), fontSize: 13.5, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.46), into: ctx)
         drawText("18.4 ms", at: CGPoint(x: 412, y: 240), fontSize: 44, weight: .bold, color: .pureWhite, into: ctx)
-        drawText("↓ 14.2% vs last release", at: CGPoint(x: 412, y: 306), fontSize: 17, weight: .semibold, color: .emeraldGreen, into: ctx)
+        drawText("↓ 14.2% vs last release", at: CGPoint(x: 412, y: 306), fontSize: 16.5, weight: .semibold, color: .emeraldGreen, into: ctx)
 
         let card2 = CGRect(x: 722, y: 170, width: 648, height: 186)
-        fillRoundedRect(card2, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
-        strokeRoundedRect(card2, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
-        drawText("THROUGHPUT · LAST 24H", at: CGPoint(x: 752, y: 196), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
-        drawText("42,890 req/min", at: CGPoint(x: 1170, y: 192), fontSize: 20, weight: .bold, color: RGBAColor.pureWhite.withAlpha(0.92), into: ctx)
+        fillRoundedRect(card2, radius: 14, color: CGColor(red: 0.086, green: 0.094, blue: 0.114, alpha: 1.0), into: ctx)
+        strokeRoundedRect(card2, radius: 14, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.07), lineWidth: 1.0, into: ctx)
+        drawText("THROUGHPUT · LAST 24H", at: CGPoint(x: 752, y: 196), fontSize: 13.5, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.46), into: ctx)
+        drawText("42,890 req/min", at: CGPoint(x: 1178, y: 192), fontSize: 19, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.88), into: ctx)
 
         let bars: [CGFloat] = [0.42, 0.56, 0.48, 0.65, 0.72, 0.60, 0.78, 0.86, 0.82, 0.91, 0.88, 0.96, 0.84, 0.92, 0.99, 0.90]
         for (idx, level) in bars.enumerated() {
@@ -390,26 +398,26 @@ public enum SampleStudioFactory {
             let by = 330 - bh
             let barColor = idx >= bars.count - 3
                 ? RGBAColor.skyBlue.cgColor
-                : CGColor(red: 0.34, green: 0.52, blue: 0.96, alpha: 0.45)
+                : CGColor(red: 1, green: 1, blue: 1, alpha: 0.16)
             fillRoundedRect(CGRect(x: bx, y: by, width: barW, height: bh), radius: 5, color: barColor, into: ctx)
         }
 
         let codeCard = CGRect(x: 382, y: 384, width: 988, height: 224)
-        fillRoundedRect(codeCard, radius: 16, color: CGColor(red: 0.106, green: 0.114, blue: 0.149, alpha: 1.0), into: ctx)
-        strokeRoundedRect(codeCard, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
-        drawText("BUILD PIPELINE · swift-6.3-arm64", at: CGPoint(x: 412, y: 410), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
+        fillRoundedRect(codeCard, radius: 14, color: CGColor(red: 0.071, green: 0.078, blue: 0.094, alpha: 1.0), into: ctx)
+        strokeRoundedRect(codeCard, radius: 14, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.07), lineWidth: 1.0, into: ctx)
+        drawText("BUILD PIPELINE · swift-6.3-arm64", at: CGPoint(x: 412, y: 410), fontSize: 13.5, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.46), into: ctx)
 
         let codeLines: [(String, RGBAColor)] = [
-            ("$ swift build -c release --disable-sandbox", RGBAColor(red: 0.58, green: 0.82, blue: 1.0)),
+            ("$ swift build -c release --disable-sandbox", RGBAColor(red: 0.58, green: 0.80, blue: 0.98)),
             ("✔ Compiled CropmarkCore + CropmarkApp in 2.41s (0 warnings)", .emeraldGreen),
             ("✔ Passed 32/32 unit tests across 6 suites in 0.05s", .emeraldGreen),
-            ("→ Signed dist/Cropmark.app (native Retina bundle ready)", RGBAColor.pureWhite.withAlpha(0.84))
+            ("→ Signed dist/Cropmark.app (native Retina bundle ready)", RGBAColor.pureWhite.withAlpha(0.80))
         ]
         for (i, line) in codeLines.enumerated() {
             drawText(
                 line.0,
                 at: CGPoint(x: 414, y: 450 + CGFloat(i) * 36),
-                fontSize: 20,
+                fontSize: 19.5,
                 weight: .mono,
                 color: line.1,
                 into: ctx
@@ -417,14 +425,21 @@ public enum SampleStudioFactory {
         }
 
         let secretCard = CGRect(x: 382, y: 634, width: 988, height: 214)
-        fillRoundedRect(secretCard, radius: 16, color: CGColor(red: 0.125, green: 0.137, blue: 0.176, alpha: 1.0), into: ctx)
-        strokeRoundedRect(secretCard, radius: 16, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.08), lineWidth: 1.5, into: ctx)
-        drawText("SIGNING & API CREDENTIALS", at: CGPoint(x: 412, y: 660), fontSize: 14, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.52), into: ctx)
+        fillRoundedRect(secretCard, radius: 14, color: CGColor(red: 0.086, green: 0.094, blue: 0.114, alpha: 1.0), into: ctx)
+        strokeRoundedRect(secretCard, radius: 14, color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.07), lineWidth: 1.0, into: ctx)
+        drawText("SIGNING & API CREDENTIALS", at: CGPoint(x: 412, y: 660), fontSize: 13.5, weight: .semibold, color: RGBAColor.pureWhite.withAlpha(0.46), into: ctx)
 
         fillRoundedRect(
             CGRect(x: 412, y: 694, width: 928, height: 56),
             radius: 10,
-            color: CGColor(red: 0.075, green: 0.082, blue: 0.106, alpha: 1.0),
+            color: CGColor(red: 0.047, green: 0.051, blue: 0.067, alpha: 1.0),
+            into: ctx
+        )
+        strokeRoundedRect(
+            CGRect(x: 412, y: 694, width: 928, height: 56),
+            radius: 10,
+            color: CGColor(red: 1, green: 1, blue: 1, alpha: 0.06),
+            lineWidth: 1.0,
             into: ctx
         )
         drawText(
@@ -432,10 +447,10 @@ public enum SampleStudioFactory {
             at: CGPoint(x: 428, y: 711),
             fontSize: 19,
             weight: .mono,
-            color: RGBAColor(red: 1.0, green: 0.72, blue: 0.42),
+            color: RGBAColor(red: 0.96, green: 0.72, blue: 0.44),
             into: ctx
         )
-        drawText("Rotated 2 hours ago · Scoped to release-artifacts", at: CGPoint(x: 414, y: 778), fontSize: 16, weight: .regular, color: RGBAColor.pureWhite.withAlpha(0.55), into: ctx)
+        drawText("Rotated 2 hours ago · Scoped to release-artifacts", at: CGPoint(x: 414, y: 778), fontSize: 15.5, weight: .regular, color: RGBAColor.pureWhite.withAlpha(0.48), into: ctx)
 
         guard let image = ctx.makeImage() else {
             fatalError("Failed to finalize mockup CGImage")
@@ -477,14 +492,13 @@ public enum SampleStudioFactory {
         color: RGBAColor,
         into ctx: CGContext
     ) {
-        let fontName: CFString
+        let font: CTFont
         switch weight {
-        case .regular: fontName = "HelveticaNeue" as CFString
-        case .semibold: fontName = "HelveticaNeue-Medium" as CFString
-        case .bold: fontName = "HelveticaNeue-Bold" as CFString
-        case .mono: fontName = "Menlo-Regular" as CFString
+        case .regular: font = Annotation.makeUIFont(size: fontSize, weight: 0.0)
+        case .semibold: font = Annotation.makeUIFont(size: fontSize, weight: 0.23)
+        case .bold: font = Annotation.makeUIFont(size: fontSize, weight: 0.40)
+        case .mono: font = CTFontCreateWithName("Menlo-Regular" as CFString, fontSize, nil)
         }
-        let font = CTFontCreateWithName(fontName, fontSize, nil)
         let attrs: [NSAttributedString.Key: Any] = [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTForegroundColorAttributeName as String): color.cgColor

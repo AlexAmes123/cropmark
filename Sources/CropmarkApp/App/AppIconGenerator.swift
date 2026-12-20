@@ -63,85 +63,62 @@ public enum AppIconGenerator {
         ctx.clip()
 
         let baseColors = [
-            CGColor(red: 0.176, green: 0.188, blue: 0.259, alpha: 1.0),
-            CGColor(red: 0.106, green: 0.114, blue: 0.184, alpha: 1.0),
-            CGColor(red: 0.059, green: 0.067, blue: 0.125, alpha: 1.0)
+            CGColor(red: 0.165, green: 0.173, blue: 0.204, alpha: 1.0),
+            CGColor(red: 0.098, green: 0.104, blue: 0.129, alpha: 1.0),
+            CGColor(red: 0.063, green: 0.067, blue: 0.086, alpha: 1.0)
         ] as CFArray
-        if let baseGrad = CGGradient(colorsSpace: colorSpace, colors: baseColors, locations: [0.0, 0.55, 1.0]) {
+        if let baseGrad = CGGradient(colorsSpace: colorSpace, colors: baseColors, locations: [0.0, 0.48, 1.0]) {
             ctx.drawLinearGradient(
                 baseGrad,
-                start: CGPoint(x: tileRect.minX, y: tileRect.minY),
-                end: CGPoint(x: tileRect.maxX, y: tileRect.maxY),
+                start: CGPoint(x: tileRect.midX, y: tileRect.minY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.maxY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
         }
 
-        let indigoGlowColors = [
-            CGColor(red: 0.31, green: 0.42, blue: 0.96, alpha: 0.34),
-            CGColor(red: 0.31, green: 0.42, blue: 0.96, alpha: 0.0)
+        let topLightColors = [
+            CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.08),
+            CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.0)
         ] as CFArray
-        if let indigoGlow = CGGradient(colorsSpace: colorSpace, colors: indigoGlowColors, locations: [0, 1]) {
+        if let topLight = CGGradient(colorsSpace: colorSpace, colors: topLightColors, locations: [0, 1]) {
             ctx.drawRadialGradient(
-                indigoGlow,
-                startCenter: CGPoint(x: tileRect.minX + tileRect.width * 0.22, y: tileRect.minY + tileRect.height * 0.18),
+                topLight,
+                startCenter: CGPoint(x: tileRect.midX, y: tileRect.minY + tileRect.height * 0.08),
                 startRadius: 0,
-                endCenter: CGPoint(x: tileRect.minX + tileRect.width * 0.22, y: tileRect.minY + tileRect.height * 0.18),
-                endRadius: tileRect.width * 0.72,
+                endCenter: CGPoint(x: tileRect.midX, y: tileRect.minY + tileRect.height * 0.08),
+                endRadius: tileRect.width * 0.68,
                 options: [.drawsAfterEndLocation]
             )
         }
 
-        let coralGlowColors = [
-            CGColor(red: 1.0, green: 0.31, blue: 0.26, alpha: 0.22),
-            CGColor(red: 1.0, green: 0.31, blue: 0.26, alpha: 0.0)
+        let vermilionGlowColors = [
+            CGColor(red: 0.965, green: 0.302, blue: 0.247, alpha: 0.22),
+            CGColor(red: 0.965, green: 0.302, blue: 0.247, alpha: 0.0)
         ] as CFArray
-        if let coralGlow = CGGradient(colorsSpace: colorSpace, colors: coralGlowColors, locations: [0, 1]) {
+        if let vermilionGlow = CGGradient(colorsSpace: colorSpace, colors: vermilionGlowColors, locations: [0, 1]) {
             ctx.drawRadialGradient(
-                coralGlow,
-                startCenter: CGPoint(x: tileRect.maxX - tileRect.width * 0.2, y: tileRect.maxY - tileRect.height * 0.2),
+                vermilionGlow,
+                startCenter: CGPoint(x: tileRect.maxX - tileRect.width * 0.16, y: tileRect.maxY - tileRect.height * 0.16),
                 startRadius: 0,
-                endCenter: CGPoint(x: tileRect.maxX - tileRect.width * 0.2, y: tileRect.maxY - tileRect.height * 0.2),
-                endRadius: tileRect.width * 0.58,
+                endCenter: CGPoint(x: tileRect.maxX - tileRect.width * 0.16, y: tileRect.maxY - tileRect.height * 0.16),
+                endRadius: tileRect.width * 0.56,
                 options: [.drawsAfterEndLocation]
             )
         }
 
-        let sheenRect = CGRect(
-            x: tileRect.minX - tileRect.width * 0.1,
-            y: tileRect.minY - tileRect.height * 0.28,
-            width: tileRect.width * 1.2,
-            height: tileRect.height * 0.65
-        )
-        let sheenColors = [
-            CGColor(red: 1, green: 1, blue: 1, alpha: 0.16),
-            CGColor(red: 1, green: 1, blue: 1, alpha: 0.0)
-        ] as CFArray
-        if let sheenGrad = CGGradient(colorsSpace: colorSpace, colors: sheenColors, locations: [0, 1]) {
-            ctx.saveGState()
-            ctx.addEllipse(in: sheenRect)
-            ctx.clip()
-            ctx.drawLinearGradient(
-                sheenGrad,
-                start: CGPoint(x: tileRect.midX, y: tileRect.minY),
-                end: CGPoint(x: tileRect.midX, y: tileRect.minY + tileRect.height * 0.42),
-                options: []
-            )
-            ctx.restoreGState()
-        }
-
-        let cardInset = tileRect.width * 0.215
+        let cardInset = tileRect.width * 0.225
         let cardRect = tileRect.insetBy(dx: cardInset, dy: cardInset)
-        let cardRadius = cardRect.width * 0.18
+        let cardRadius = cardRect.width * 0.16
         let cardPath = continuousRoundedRect(in: cardRect, radius: cardRadius)
 
         ctx.saveGState()
         ctx.setShadow(
-            offset: CGSize(width: 0, height: -s * 0.014),
-            blur: s * 0.032,
-            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.42)
+            offset: CGSize(width: 0, height: -s * 0.016),
+            blur: s * 0.036,
+            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.44)
         )
         ctx.addPath(cardPath)
-        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.11))
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.07))
         ctx.fillPath()
         ctx.restoreGState()
 
@@ -149,45 +126,30 @@ public enum AppIconGenerator {
         ctx.addPath(cardPath)
         ctx.clip()
         let glassColors = [
-            CGColor(red: 1, green: 1, blue: 1, alpha: 0.20),
-            CGColor(red: 0.72, green: 0.80, blue: 1.0, alpha: 0.07)
+            CGColor(red: 1, green: 1, blue: 1, alpha: 0.12),
+            CGColor(red: 1, green: 1, blue: 1, alpha: 0.03)
         ] as CFArray
         if let glassGrad = CGGradient(colorsSpace: colorSpace, colors: glassColors, locations: [0, 1]) {
             ctx.drawLinearGradient(
                 glassGrad,
-                start: CGPoint(x: cardRect.minX, y: cardRect.minY),
-                end: CGPoint(x: cardRect.maxX, y: cardRect.maxY),
+                start: CGPoint(x: cardRect.midX, y: cardRect.minY),
+                end: CGPoint(x: cardRect.midX, y: cardRect.maxY),
                 options: []
             )
-        }
-
-        if px >= 64 {
-            ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.09))
-            ctx.setLineWidth(max(1, s * 0.004))
-            for i in 1...2 {
-                let frac = CGFloat(i) / 3.0
-                let x = cardRect.minX + cardRect.width * frac
-                let y = cardRect.minY + cardRect.height * frac
-                ctx.move(to: CGPoint(x: x, y: cardRect.minY))
-                ctx.addLine(to: CGPoint(x: x, y: cardRect.maxY))
-                ctx.move(to: CGPoint(x: cardRect.minX, y: y))
-                ctx.addLine(to: CGPoint(x: cardRect.maxX, y: y))
-            }
-            ctx.strokePath()
         }
         ctx.restoreGState()
 
         ctx.saveGState()
         ctx.addPath(cardPath)
-        ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.28))
-        ctx.setLineWidth(max(1.0, s * 0.008))
+        ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.20))
+        ctx.setLineWidth(max(1.0, s * 0.0045))
         ctx.strokePath()
         ctx.restoreGState()
 
         let frameInset = tileRect.width * 0.145
         let markRect = tileRect.insetBy(dx: frameInset, dy: frameInset)
-        let arm = markRect.width * 0.23
-        let strokeW = max(1.6, tileRect.width * 0.052)
+        let arm = markRect.width * 0.22
+        let strokeW = max(1.6, tileRect.width * 0.038)
 
         let marksPath = CGMutablePath()
         marksPath.move(to: CGPoint(x: markRect.minX, y: markRect.minY + arm))
@@ -206,11 +168,11 @@ public enum AppIconGenerator {
         ctx.saveGState()
         ctx.setShadow(
             offset: CGSize(width: 0, height: -s * 0.008),
-            blur: s * 0.018,
-            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.45)
+            blur: s * 0.02,
+            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.42)
         )
         ctx.addPath(marksPath)
-        ctx.setStrokeColor(CGColor(red: 0.98, green: 0.99, blue: 1.0, alpha: 0.98))
+        ctx.setStrokeColor(CGColor(red: 0.97, green: 0.975, blue: 0.985, alpha: 0.96))
         ctx.setLineWidth(strokeW)
         ctx.setLineCap(.round)
         ctx.setLineJoin(.round)
@@ -218,12 +180,12 @@ public enum AppIconGenerator {
         ctx.restoreGState()
 
         let arrowStart = CGPoint(
-            x: cardRect.minX + cardRect.width * 0.24,
-            y: cardRect.maxY - cardRect.height * 0.24
+            x: cardRect.minX + cardRect.width * 0.22,
+            y: cardRect.maxY - cardRect.height * 0.22
         )
         let arrowEnd = CGPoint(
-            x: cardRect.maxX - cardRect.width * 0.21,
-            y: cardRect.minY + cardRect.height * 0.21
+            x: cardRect.maxX - cardRect.width * 0.19,
+            y: cardRect.minY + cardRect.height * 0.19
         )
         drawTaperedAccentArrow(
             from: arrowStart,
@@ -233,30 +195,14 @@ public enum AppIconGenerator {
             into: ctx
         )
 
-        let dotRadius = max(1.2, tileRect.width * 0.036)
-        let dotCenter = CGPoint(
-            x: cardRect.minX + cardRect.width * 0.24,
-            y: cardRect.minY + cardRect.height * 0.24
-        )
-        let dotRect = CGRect(
-            x: dotCenter.x - dotRadius,
-            y: dotCenter.y - dotRadius,
-            width: dotRadius * 2,
-            height: dotRadius * 2
-        )
-        ctx.saveGState()
-        ctx.setFillColor(RGBAColor.pureWhite.withAlpha(0.92).cgColor)
-        ctx.fillEllipse(in: dotRect)
-        ctx.restoreGState()
-
         ctx.restoreGState()
 
         ctx.saveGState()
-        let rimWidth = max(1.0, s * 0.007)
+        let rimWidth = max(1.0, s * 0.004)
         let rimRect = tileRect.insetBy(dx: rimWidth * 0.5, dy: rimWidth * 0.5)
         let rimPath = continuousRoundedRect(in: rimRect, radius: max(1, cornerRadius - rimWidth * 0.5))
         ctx.addPath(rimPath)
-        ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.22))
+        ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.18))
         ctx.setLineWidth(rimWidth)
         ctx.strokePath()
         ctx.restoreGState()
@@ -370,9 +316,9 @@ public enum AppIconGenerator {
 
         ctx.saveGState()
         ctx.setShadow(
-            offset: CGSize(width: 0, height: -scale * 0.014),
-            blur: scale * 0.035,
-            color: CGColor(red: 1.0, green: 0.25, blue: 0.22, alpha: 0.45)
+            offset: CGSize(width: 0, height: -scale * 0.016),
+            blur: scale * 0.038,
+            color: CGColor(red: 0.965, green: 0.26, blue: 0.22, alpha: 0.42)
         )
         ctx.addPath(path)
         ctx.setFillColor(RGBAColor.coralRed.cgColor)
@@ -383,8 +329,8 @@ public enum AppIconGenerator {
         ctx.addPath(path)
         ctx.clip()
         let arrowColors = [
-            CGColor(red: 1.0, green: 0.46, blue: 0.26, alpha: 1.0),
-            CGColor(red: 1.0, green: 0.23, blue: 0.29, alpha: 1.0)
+            CGColor(red: 0.985, green: 0.424, blue: 0.278, alpha: 1.0),
+            CGColor(red: 0.945, green: 0.247, blue: 0.235, alpha: 1.0)
         ] as CFArray
         if let grad = CGGradient(colorsSpace: colorSpace, colors: arrowColors, locations: [0, 1]) {
             ctx.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])

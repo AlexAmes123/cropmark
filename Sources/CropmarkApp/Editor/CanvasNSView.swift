@@ -515,8 +515,7 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         let zoom = store.viewport.zoom
         let style = annotation.style
         let scaledFontSize = max(10, style.fontSize * zoom)
-        let font = NSFont(name: "HelveticaNeue-Medium", size: scaledFontSize)
-            ?? NSFont.systemFont(ofSize: scaledFontSize, weight: .medium)
+        let font = NSFont.systemFont(ofSize: scaledFontSize, weight: .medium)
         field.font = font
 
         let liveText = field.stringValue
@@ -607,15 +606,18 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
 
         let workspaceColor = isDark
-            ? CGColor(red: 0.106, green: 0.110, blue: 0.133, alpha: 1.0)
-            : CGColor(red: 0.902, green: 0.910, blue: 0.933, alpha: 1.0)
+            ? CGColor(red: 0.082, green: 0.086, blue: 0.094, alpha: 1.0)
+            : CGColor(red: 0.925, green: 0.933, blue: 0.945, alpha: 1.0)
         context.setFillColor(workspaceColor)
         context.fill(bounds)
+
+        drawWorkspaceDotGrid(isDark: isDark, into: context)
 
         let canvasSize = store.activeCanvasSize
         let canvasViewRect = store.viewport.canvasRectToView(ImageRect(origin: .zero, size: canvasSize))
 
-        drawArtboardBackdrop(in: canvasViewRect, isDark: isDark, into: context)
+        let showCheckerboard = store.state.activeTool == .crop || !store.document.backdrop.isEnabled
+        drawArtboardBackdrop(in: canvasViewRect, isDark: isDark, showCheckerboard: showCheckerboard, into: context)
 
         context.saveGState()
         context.translateBy(x: store.viewport.panOffset.x, y: store.viewport.panOffset.y)
@@ -650,64 +652,91 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         }
     }
 
-    private func drawArtboardBackdrop(in rect: CGRect, isDark: Bool, into context: CGContext) {
-        context.saveGState()
-        context.setShadow(
-            offset: CGSize(width: 0, height: -6),
-            blur: 24,
-            color: CGColor(red: 0, green: 0, blue: 0, alpha: isDark ? 0.45 : 0.16)
-        )
-        context.setFillColor(isDark
-            ? CGColor(red: 0.14, green: 0.15, blue: 0.18, alpha: 1.0)
-            : CGColor(red: 0.96, green: 0.96, blue: 0.98, alpha: 1.0))
-        context.fill(rect)
-        context.restoreGState()
+    private func drawWorkspaceDotGrid(isDark: Bool, into context: CGContext) {
+        let spacing: CGFloat = 24
+        let dotDiameter: CGFloat = 1.25
+        let dotRadius = dotDiameter * 0.5
+        let dotColor = isDark
+            ? CGColor(red: 1, green: 1, blue: 1, alpha: 0.06)
+            : CGColor(red: 0, green: 0, blue: 0, alpha: 0.065)
 
         context.saveGState()
-        context.clip(to: rect)
-        let tile: CGFloat = 10
-        let lightTile = isDark
-            ? CGColor(red: 0.175, green: 0.182, blue: 0.212, alpha: 1.0)
-            : CGColor(red: 0.965, green: 0.968, blue: 0.980, alpha: 1.0)
-        let darkTile = isDark
-            ? CGColor(red: 0.135, green: 0.141, blue: 0.168, alpha: 1.0)
-            : CGColor(red: 0.895, green: 0.902, blue: 0.922, alpha: 1.0)
-
-        context.setFillColor(lightTile)
-        context.fill(rect)
-
-        let visible = rect.intersection(bounds)
-        if !visible.isNull, !visible.isEmpty {
-            let startCol = Int(floor((visible.minX - rect.minX) / tile))
-            let endCol = Int(ceil((visible.maxX - rect.minX) / tile))
-            let startRow = Int(floor((visible.minY - rect.minY) / tile))
-            let endRow = Int(ceil((visible.maxY - rect.minY) / tile))
-
-            context.setFillColor(darkTile)
-            for row in startRow..<endRow {
-                for col in startCol..<endCol where (row + col) % 2 != 0 {
-                    let cell = CGRect(
-                        x: rect.minX + CGFloat(col) * tile,
-                        y: rect.minY + CGFloat(row) * tile,
-                        width: tile,
-                        height: tile
-                    )
-                    context.fill(cell)
-                }
+        context.setFillColor(dotColor)
+        let startX = spacing * 0.5
+        let startY = spacing * 0.5
+        var y = startY
+        while y < bounds.maxY {
+            var x = startX
+            while x < bounds.maxX {
+                context.fillEllipse(in: CGRect(x: x - dotRadius, y: y - dotRadius, width: dotDiameter, height: dotDiameter))
+                x += spacing
             }
+            y += spacing
         }
         context.restoreGState()
+    }
+
+    private func drawArtboardBackdrop(in rect: CGRect, isDark: Bool, showCheckerboard: Bool, into context: CGContext) {
+        context.saveGState()
+        context.setShadow(
+            offset: CGSize(width: 0, height: -8),
+            blur: 32,
+            color: CGColor(red: 0, green: 0, blue: 0, alpha: isDark ? 0.52 : 0.16)
+        )
+        context.setFillColor(isDark
+            ? CGColor(red: 0.11, green: 0.115, blue: 0.13, alpha: 1.0)
+            : CGColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1.0))
+        context.fill(rect)
+        context.restoreGState()
+
+        if showCheckerboard {
+            context.saveGState()
+            context.clip(to: rect)
+            let tile: CGFloat = 10
+            let lightTile = isDark
+                ? CGColor(red: 0.155, green: 0.160, blue: 0.175, alpha: 1.0)
+                : CGColor(red: 0.965, green: 0.968, blue: 0.976, alpha: 1.0)
+            let darkTile = isDark
+                ? CGColor(red: 0.120, green: 0.125, blue: 0.138, alpha: 1.0)
+                : CGColor(red: 0.902, green: 0.908, blue: 0.922, alpha: 1.0)
+
+            context.setFillColor(lightTile)
+            context.fill(rect)
+
+            let visible = rect.intersection(bounds)
+            if !visible.isNull, !visible.isEmpty {
+                let startCol = Int(floor((visible.minX - rect.minX) / tile))
+                let endCol = Int(ceil((visible.maxX - rect.minX) / tile))
+                let startRow = Int(floor((visible.minY - rect.minY) / tile))
+                let endRow = Int(ceil((visible.maxY - rect.minY) / tile))
+
+                context.setFillColor(darkTile)
+                for row in startRow..<endRow {
+                    for col in startCol..<endCol where (row + col) % 2 != 0 {
+                        let cell = CGRect(
+                            x: rect.minX + CGFloat(col) * tile,
+                            y: rect.minY + CGFloat(row) * tile,
+                            width: tile,
+                            height: tile
+                        )
+                        context.fill(cell)
+                    }
+                }
+            }
+            context.restoreGState()
+        }
 
         context.saveGState()
         context.setStrokeColor(isDark
             ? CGColor(red: 1, green: 1, blue: 1, alpha: 0.08)
-            : CGColor(red: 0, green: 0, blue: 0, alpha: 0.10))
+            : CGColor(red: 0, green: 0, blue: 0, alpha: 0.09))
         context.setLineWidth(1.0)
         context.stroke(rect.insetBy(dx: -0.5, dy: -0.5))
         context.restoreGState()
     }
 
     private func drawSelectionChrome(for annotation: Annotation, into context: CGContext) {
+        let brandCG = CGColor(red: 0.965, green: 0.302, blue: 0.247, alpha: 1.0)
         let accentCG = NSColor.controlAccentColor.cgColor
 
         switch annotation.kind {
@@ -722,7 +751,7 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             let midPt = viewPoint(fromImagePoint: controlImg)
 
             context.saveGState()
-            context.setStrokeColor(RGBAColor.pureWhite.withAlpha(0.55).cgColor)
+            context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.55))
             context.setLineWidth(1.0)
             context.setLineDash(phase: 0, lengths: [4, 4])
             context.move(to: startPt)
@@ -731,16 +760,26 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
             context.strokePath()
             context.restoreGState()
 
-            drawHandleCircle(at: startPt, fill: .white, stroke: accentCG, radius: 5.5, into: context)
-            drawHandleCircle(at: endPt, fill: .white, stroke: accentCG, radius: 5.5, into: context)
-            drawHandleCircle(at: midPt, fill: NSColor.controlAccentColor, stroke: CGColor(red: 1, green: 1, blue: 1, alpha: 0.95), radius: 5.5, into: context)
+            drawHandleCircle(at: startPt, fill: .white, stroke: accentCG, radius: 5.2, into: context)
+            drawHandleCircle(at: endPt, fill: .white, stroke: accentCG, radius: 5.2, into: context)
+            drawDiamondHandle(
+                at: midPt,
+                fill: brandCG,
+                stroke: CGColor(red: 1, green: 1, blue: 1, alpha: 0.96),
+                radius: 5.8,
+                into: context
+            )
 
         case .rectangle, .ellipse, .redact:
             let rect = viewRect(fromImageRect: annotation.boundingRect)
+            let frameRect = rect.insetBy(dx: -1.5, dy: -1.5)
             context.saveGState()
+            context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.65))
+            context.setLineWidth(2.25)
+            context.stroke(frameRect)
             context.setStrokeColor(accentCG)
             context.setLineWidth(1.25)
-            context.stroke(rect.insetBy(dx: -1.5, dy: -1.5))
+            context.stroke(frameRect)
             context.restoreGState()
 
             for handle in annotation.resizeHandles {
@@ -750,23 +789,52 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
 
         case .text, .stepBadge, .pen, .highlight:
             let rect = viewRect(fromImageRect: annotation.boundingRect).insetBy(dx: -4, dy: -4)
+            let outlinePath = CGPath(roundedRect: rect, cornerWidth: 4, cornerHeight: 4, transform: nil)
             context.saveGState()
+            context.addPath(outlinePath)
+            context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.62))
+            context.setLineWidth(2.25)
+            context.strokePath()
+
+            context.addPath(outlinePath)
             context.setStrokeColor(accentCG)
             context.setLineWidth(1.25)
-            context.setLineDash(phase: 0, lengths: [5, 3])
-            context.stroke(rect)
+            context.strokePath()
             context.restoreGState()
-
-            let corners = [
-                CGPoint(x: rect.minX, y: rect.minY),
-                CGPoint(x: rect.maxX, y: rect.minY),
-                CGPoint(x: rect.maxX, y: rect.maxY),
-                CGPoint(x: rect.minX, y: rect.maxY)
-            ]
-            for corner in corners {
-                drawHandleCircle(at: corner, fill: .white, stroke: accentCG, radius: 3.5, into: context)
-            }
         }
+    }
+
+    private func drawDiamondHandle(
+        at center: CGPoint,
+        fill: CGColor,
+        stroke: CGColor,
+        radius: CGFloat,
+        into context: CGContext
+    ) {
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: center.x, y: center.y - radius))
+        path.addLine(to: CGPoint(x: center.x + radius, y: center.y))
+        path.addLine(to: CGPoint(x: center.x, y: center.y + radius))
+        path.addLine(to: CGPoint(x: center.x - radius, y: center.y))
+        path.closeSubpath()
+
+        context.saveGState()
+        context.setShadow(
+            offset: CGSize(width: 0, height: -1),
+            blur: 4,
+            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.40)
+        )
+        context.addPath(path)
+        context.setFillColor(fill)
+        context.fillPath()
+        context.restoreGState()
+
+        context.saveGState()
+        context.addPath(path)
+        context.setStrokeColor(stroke)
+        context.setLineWidth(1.5)
+        context.strokePath()
+        context.restoreGState()
     }
 
     private func drawHandleCircle(
@@ -837,13 +905,31 @@ public final class CanvasNSView: NSView, NSTextFieldDelegate {
         context.restoreGState()
 
         drawCropCornerMarks(around: cropViewRect, into: context)
-
-        for handle in ResizeHandle.allCases {
-            let pt = viewPoint(fromImagePoint: draftCrop.handlePoint(for: handle))
-            drawHandleCircle(at: pt, fill: .white, stroke: CGColor(red: 0, green: 0, blue: 0, alpha: 0.55), radius: 5.0, into: context)
-        }
+        drawCropEdgeGrips(around: cropViewRect, into: context)
 
         drawCropDimensionPill(for: draftCrop, cropViewRect: cropViewRect, into: context)
+    }
+
+    private func drawCropEdgeGrips(around rect: CGRect, into context: CGContext) {
+        let gripLength: CGFloat = min(22, max(10, min(rect.width, rect.height) * 0.25))
+        let gripThickness: CGFloat = 4.0
+
+        let grips: [CGRect] = [
+            CGRect(x: rect.midX - gripLength * 0.5, y: rect.minY - gripThickness * 0.5, width: gripLength, height: gripThickness),
+            CGRect(x: rect.midX - gripLength * 0.5, y: rect.maxY - gripThickness * 0.5, width: gripLength, height: gripThickness),
+            CGRect(x: rect.minX - gripThickness * 0.5, y: rect.midY - gripLength * 0.5, width: gripThickness, height: gripLength),
+            CGRect(x: rect.maxX - gripThickness * 0.5, y: rect.midY - gripLength * 0.5, width: gripThickness, height: gripLength)
+        ]
+
+        context.saveGState()
+        context.setShadow(offset: .zero, blur: 4, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.48))
+        for grip in grips {
+            let path = CGPath(roundedRect: grip, cornerWidth: gripThickness * 0.5, cornerHeight: gripThickness * 0.5, transform: nil)
+            context.addPath(path)
+            context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.98))
+            context.fillPath()
+        }
+        context.restoreGState()
     }
 
     private func drawCropCornerMarks(around rect: CGRect, into context: CGContext) {
