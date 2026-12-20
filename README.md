@@ -6,7 +6,7 @@
 
 Cropmark is a local macOS screenshot capture and annotation app written in Swift with zero external dependencies. It runs from the menu bar, freezes the display during selection, edits on a native CoreGraphics canvas, and exports Retina PNG or JPEG images without any cloud service.
 
-![Cropmark annotated output with Midnight Mesh backdrop and pixelated redaction](docs/assets/hero-editor-output.png)
+![Cropmark editor window showing the unified toolbar, darkroom dot-grid canvas, floating zoom HUD, and backdrop inspector](docs/assets/editor-window.png)
 
 ## What Cropmark does
 
@@ -20,7 +20,11 @@ Cropmark splits capture, annotation, and presentation into one fast local loop.
 - **Studio backdrops.** Add curated gradient or solid backdrops, padding, corner radius, two-layer elevation shadows, inset borders, and aspect ratio framing (`Auto`, `16:9`, `4:3`, `1:1`, `3:2`).
 - **Quick handoff.** Copy 144 DPI Retina PNG and TIFF data with `Command+C`, save directly to the Desktop with `Command+S`, drag the export chip straight into Slack or GitHub, pin any capture as an always-on-top translucent reference window with `Command+P`, or extract text locally with Apple Vision OCR.
 
-![Cropmark annotations with Sonoma Sunset backdrop and Gaussian blur redaction](docs/assets/annotations-showcase.png)
+## Example exports
+
+![Cropmark exported output with Midnight Mesh backdrop and pixelated redaction](docs/assets/hero-editor-output.png)
+
+![Cropmark exported output with Sonoma Sunset backdrop and Gaussian blur redaction](docs/assets/annotations-showcase.png)
 
 ## Requirements
 
